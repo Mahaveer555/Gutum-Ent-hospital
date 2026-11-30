@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { MapPin, Phone, Clock, Navigation, ExternalLink, AlertTriangle } from 'lucide-react';
+import { MapPin, Phone, Clock, Navigation, ExternalLink, AlertTriangle, ChevronRight } from 'lucide-react';
 import { clinicData } from '../data/clinic';
 
 export const Footer = () => {
@@ -46,22 +46,25 @@ export const Footer = () => {
                 <span className="block text-[12px] text-[#E5F2FC]/80">Kota, Rajasthan</span>
               </div>
             </Link>
-            <p className="text-[13px] text-white/75 leading-relaxed">
+            <p className="text-[13px] text-slate-300 leading-relaxed">
               Dedicated Ear, Nose, and Throat consultations in Shrinathpuram-A, Kota led by Dr. Pragyanand Gautam (MBBS, M.S. ENT).
             </p>
           </div>
 
           {/* Column 2: Quick Links */}
           <div>
-            <h3 className="text-[15px] font-semibold text-white mb-4">Quick Links</h3>
-            <ul className="space-y-2.5 text-[13px] text-white/75">
+            <h3 className="mb-5 font-bold text-[18px] text-white relative pb-2.5 after:absolute after:bottom-0 after:left-0 after:h-0.5 after:w-12 after:bg-[#ED1421]">
+              Quick Links
+            </h3>
+            <ul className="space-y-2.5 text-[14px]">
               {quickLinks.map((link) => (
                 <li key={link.name}>
                   <Link
                     to={link.path}
-                    className="hover:text-white hover:underline transition-colors"
+                    className="group flex items-center gap-2 text-slate-300 transition-all hover:text-white hover:translate-x-1"
                   >
-                    {link.name}
+                    <ChevronRight className="w-4 h-4 text-[#ED1421] group-hover:text-white transition-colors" aria-hidden="true" />
+                    <span>{link.name}</span>
                   </Link>
                 </li>
               ))}
@@ -70,15 +73,18 @@ export const Footer = () => {
 
           {/* Column 3: Popular Treatments */}
           <div>
-            <h3 className="text-[15px] font-semibold text-white mb-4">Popular Treatments</h3>
-            <ul className="space-y-2.5 text-[13px] text-white/75">
+            <h3 className="mb-5 font-bold text-[18px] text-white relative pb-2.5 after:absolute after:bottom-0 after:left-0 after:h-0.5 after:w-12 after:bg-[#ED1421]">
+              Popular Treatments
+            </h3>
+            <ul className="space-y-2.5 text-[14px]">
               {popularTreatments.map((item) => (
                 <li key={item.name}>
                   <Link
                     to={item.path}
-                    className="hover:text-white hover:underline transition-colors"
+                    className="group flex items-center gap-2 text-slate-300 transition-all hover:text-white hover:translate-x-1"
                   >
-                    {item.name}
+                    <ChevronRight className="w-4 h-4 text-[#ED1421] group-hover:text-white transition-colors" aria-hidden="true" />
+                    <span>{item.name}</span>
                   </Link>
                 </li>
               ))}
@@ -87,19 +93,21 @@ export const Footer = () => {
 
           {/* Column 4: Contact & Timings */}
           <div className="space-y-3.5">
-            <h3 className="text-[15px] font-semibold text-white mb-4">Clinic Information</h3>
-            <div className="flex items-start gap-2.5 text-[13px] text-white/80">
-              <MapPin className="w-4 h-4 text-[#E5F2FC] flex-shrink-0 mt-0.5" aria-hidden="true" />
+            <h3 className="mb-5 font-bold text-[18px] text-white relative pb-2.5 after:absolute after:bottom-0 after:left-0 after:h-0.5 after:w-12 after:bg-[#ED1421]">
+              Clinic Information
+            </h3>
+            <div className="flex items-start gap-2.5 text-[13px] text-slate-300">
+              <MapPin className="w-4 h-4 text-[#ED1421] flex-shrink-0 mt-0.5" aria-hidden="true" />
               <span>{clinicData.address}</span>
             </div>
-            <div className="flex items-center gap-2.5 text-[13px] text-white/80">
-              <Phone className="w-4 h-4 text-[#E5F2FC] flex-shrink-0" aria-hidden="true" />
+            <div className="flex items-center gap-2.5 text-[13px] text-slate-300">
+              <Phone className="w-4 h-4 text-[#ED1421] flex-shrink-0" aria-hidden="true" />
               <a href={`tel:${clinicData.rawPhone}`} className="hover:text-white font-semibold">
                 {clinicData.phone}
               </a>
             </div>
-            <div className="flex items-center gap-2.5 text-[13px] text-white/80">
-              <Clock className="w-4 h-4 text-[#E5F2FC] flex-shrink-0" aria-hidden="true" />
+            <div className="flex items-center gap-2.5 text-[13px] text-slate-300">
+              <Clock className="w-4 h-4 text-[#ED1421] flex-shrink-0" aria-hidden="true" />
               <span>{clinicData.openingHoursNotice}</span>
             </div>
             <a
@@ -116,15 +124,15 @@ export const Footer = () => {
         </div>
 
         {/* Subtle Emergency Medical Disclaimer */}
-        <div className="py-4 border-b border-white/10 flex items-start gap-2.5 text-[12px] text-white/65 leading-relaxed">
+        <div className="py-4 border-b border-white/10 flex items-start gap-2.5 text-[12px] text-slate-400 leading-relaxed">
           <AlertTriangle className="w-4 h-4 text-amber-400 flex-shrink-0 mt-0.5" aria-hidden="true" />
           <p>
-            <strong className="text-white/85">Medical Disclaimer:</strong> {clinicData.emergencyWarning}
+            <strong className="text-slate-200">Medical Disclaimer:</strong> {clinicData.emergencyWarning}
           </p>
         </div>
 
         {/* Bottom Footer */}
-        <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-[12px] text-white/70">
+        <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-[12px] text-slate-400">
           <p>
             © {currentYear} Gautam Ear Nose Throat Clinic, Kota. All rights reserved.
           </p>

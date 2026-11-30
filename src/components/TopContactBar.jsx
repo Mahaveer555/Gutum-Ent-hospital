@@ -4,32 +4,30 @@ import { clinicData } from '../data/clinic';
 
 export const TopContactBar = () => {
   return (
-    <div className="bg-[#105C9F] text-white text-[12px] sm:text-[13px] font-medium border-b border-[#0C4C85]/40">
-      <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 min-h-[42px] py-1.5 flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+    <div className="bg-[#105C9F] text-white text-[12px] sm:text-[13px] font-medium">
+      <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 min-h-[44px] py-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
         {/* Left: Clinic Address (Clickable Google Maps) */}
         <a
           href={clinicData.directionsUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-1.5 text-white/95 hover:text-white transition-colors truncate max-w-full"
+          className="inline-flex items-center gap-2 tracking-wide opacity-95 hover:opacity-100 transition-opacity truncate max-w-full"
           title="View Clinic Location on Google Maps"
         >
-          <MapPin className="w-3.5 h-3.5 flex-shrink-0 text-[#E5F2FC]" aria-hidden="true" />
+          <MapPin className="w-4 h-4 flex-shrink-0 text-[#FFD34D]" aria-hidden="true" />
           <span className="truncate">{clinicData.address}</span>
         </a>
 
         {/* Right: Timings & Clickable Phone */}
-        <div className="flex items-center gap-3 sm:gap-4 ml-auto">
+        <div className="flex items-center gap-4 sm:gap-5 ml-auto">
           <div className="hidden sm:inline-flex items-center gap-1.5 text-white/95">
-            <Clock className="w-3.5 h-3.5 flex-shrink-0 text-[#E5F2FC]" aria-hidden="true" />
+            <Clock className="w-3.5 h-3.5 flex-shrink-0 text-[#FFD34D]" aria-hidden="true" />
             <span>{clinicData.openingHoursNotice}</span>
           </div>
 
-          <span className="hidden sm:inline-block h-3.5 w-px bg-white/30" aria-hidden="true" />
-
           <a
             href={`tel:${clinicData.rawPhone}`}
-            className="inline-flex items-center gap-1.5 font-semibold text-white hover:text-[#E5F2FC] transition-colors whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 font-semibold text-white hover:text-[#FFD34D] transition-colors sm:border-l sm:border-white/20 sm:pl-5 whitespace-nowrap"
           >
             <Phone className="w-3.5 h-3.5 flex-shrink-0" aria-hidden="true" />
             <span>{clinicData.phone}</span>

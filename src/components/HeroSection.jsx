@@ -1,7 +1,14 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React from 'react';
 import { Link } from 'react-router-dom';
+import { Swiper, SwiperSlide } from 'swiper/react';
+import { Autoplay, EffectFade, Navigation, Pagination } from 'swiper/modules';
 import { Calendar, Phone, ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react';
 import { clinicData } from '../data/clinic';
+
+import 'swiper/css';
+import 'swiper/css/effect-fade';
+import 'swiper/css/navigation';
+import 'swiper/css/pagination';
 
 const slides = [
   {
@@ -12,8 +19,8 @@ const slides = [
       'Specialized ENT consultations, diagnostic evaluations and personalized treatment for ear, nose and throat conditions in Kota.',
     primaryBtn: { label: 'Book Appointment', to: '/appointment', icon: Calendar },
     secondaryBtn: { label: 'Call Now', href: `tel:${clinicData.rawPhone}`, icon: Phone },
-    image: '/images/clinic/examination_room.webp',
-    alt: 'Modern ENT examination suite at Gautam ENT Clinic Kota',
+    image: '/images/ai-services/consultation-env.webp',
+    alt: 'ENT consultation and examination environment at Gautam ENT Clinic Kota',
   },
   {
     id: 'ear-care',
@@ -51,144 +58,110 @@ const slides = [
 ];
 
 export const HeroSection = () => {
-  const [currentIndex, setCurrentIndex] = useState(0);
-  const [isPaused, setIsPaused] = useState(false);
-
-  const nextSlide = useCallback(() => {
-    setCurrentIndex((prev) => (prev + 1) % slides.length);
-  }, []);
-
-  const prevSlide = useCallback(() => {
-    setCurrentIndex((prev) => (prev - 1 + slides.length) % slides.length);
-  }, []);
-
-  useEffect(() => {
-    if (isPaused) return;
-    const timer = setInterval(nextSlide, 5500);
-    return () => clearInterval(timer);
-  }, [isPaused, nextSlide]);
-
-  const activeSlide = slides[currentIndex];
-  const PrimaryIcon = activeSlide.primaryBtn.icon;
-  const SecondaryIcon = activeSlide.secondaryBtn.icon;
-
   return (
-    <section
-      className="relative w-full h-[460px] sm:h-[500px] lg:h-[560px] overflow-hidden bg-[#F2F6FA] border-b border-[#DCE5EE]"
-      onMouseEnter={() => setIsPaused(true)}
-      onMouseLeave={() => setIsPaused(false)}
-      onFocus={() => setIsPaused(true)}
-      onBlur={() => setIsPaused(false)}
-      aria-roledescription="carousel"
-      aria-label="Gautam ENT Clinic Featured Services"
-    >
-      {/* Background Slides (Full-Width) */}
-      {slides.map((slide, idx) => (
-        <div
-          key={slide.id}
-          className={`absolute inset-0 transition-opacity duration-700 ease-out ${
-            idx === currentIndex ? 'opacity-100 z-10' : 'opacity-0 z-0 pointer-events-none'
-          }`}
-          aria-hidden={idx !== currentIndex}
-        >
-          <img
-            src={slide.image}
-            alt={slide.alt}
-            className="w-full h-full object-cover object-right md:object-center"
-            loading={idx === 0 ? 'eager' : 'lazy'}
-            fetchPriority={idx === 0 ? 'high' : 'auto'}
-          />
-          {/* Light Blue / White Readability Overlay */}
-          <div
-            className="absolute inset-0"
-            style={{
-              background:
-                'linear-gradient(90deg, rgba(255,255,255,0.96) 0%, rgba(242,246,250,0.90) 45%, rgba(229,242,252,0.55) 72%, rgba(17,114,189,0.12) 100%)',
-            }}
-          />
-        </div>
-      ))}
+    <section className="relative w-full overflow-hidden border-b border-[#DCE5EE]" aria-label="Featured ENT Services">
+      <Swiper
+        modules={[Autoplay, EffectFade, Navigation, Pagination]}
+        effect="fade"
+        fadeEffect={{ crossFade: true }}
+        loop={true}
+        speed={900}
+        autoplay={{ delay: 5500, disableOnInteraction: false, pauseOnMouseEnter: true }}
+        navigation={{ nextEl: '.hero-next', prevEl: '.hero-prev' }}
+        pagination={{ el: '.hero-pagination', clickable: true }}
+        className="w-full"
+      >
+        {slides.map((slide, idx) => {
+          const PrimaryIcon = slide.primaryBtn.icon;
+          const SecondaryIcon = slide.secondaryBtn.icon;
+          return (
+            <SwiperSlide key={slide.id}>
+              <div className="relative h-[480px] sm:h-[520px] lg:h-[560px] w-full bg-[#F2F6FA]">
+                <img
+                  src={slide.image}
+                  alt={slide.alt}
+                  loading={idx === 0 ? 'eager' : 'lazy'}
+                  fetchPriority={idx === 0 ? 'high' : 'auto'}
+                  className="absolute inset-0 h-full w-full object-cover object-right"
+                />
+                {/* Clean White-to-Transparent Readability Overlay */}
+                <div
+                  className="absolute inset-0"
+                  style={{
+                    background:
+                      'linear-gradient(90deg, rgba(255,255,255,0.95) 0%, rgba(255,255,255,0.85) 42%, rgba(229,242,252,0.45) 70%, rgba(17,114,189,0.08) 100%)',
+                  }}
+                />
 
-      {/* Foreground Content Container */}
-      <div className="relative z-20 max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 h-full flex items-center">
-        <div className="max-w-2xl space-y-4 sm:space-y-5">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-[8px] bg-[#E5F2FC] border border-[#1172BD]/20 text-[#1172BD] text-[12px] sm:text-[13px] font-bold tracking-wider uppercase">
-            <span>{activeSlide.eyebrow}</span>
-          </div>
+                {/* Foreground Content */}
+                <div className="relative z-10 h-full max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-10 flex items-center">
+                  <div className="max-w-xl space-y-4 sm:space-y-5 text-left">
+                    <div className="inline-flex items-center gap-2 rounded-full bg-[#ED1421]/10 px-4 py-1.5 text-[12px] sm:text-[13px] font-bold uppercase tracking-wider text-[#ED1421]">
+                      <span className="h-1.5 w-1.5 rounded-full bg-[#ED1421]" aria-hidden="true" />
+                      <span>{slide.eyebrow}</span>
+                    </div>
 
-          <h1 className="text-hero-title text-[#1172BD] tracking-tight">
-            {activeSlide.heading}
-          </h1>
+                    <h1 className="text-hero-title text-[#1172BD]">
+                      {slide.heading}
+                    </h1>
 
-          <p className="text-[15px] sm:text-[17px] text-[#526174] leading-relaxed max-w-xl font-normal">
-            {activeSlide.description}
-          </p>
+                    <p className="max-w-lg text-[15px] sm:text-[17px] leading-relaxed text-[#172435]/85">
+                      {slide.description}
+                    </p>
 
-          <div className="flex flex-wrap items-center gap-3 pt-2">
-            <Link
-              to={activeSlide.primaryBtn.to}
-              className="inline-flex items-center justify-center gap-2 bg-[#ED1421] hover:bg-[#C90E19] text-white font-semibold text-[14px] sm:text-[15px] px-6 py-3.5 rounded-[8px] shadow-red-btn transition-colors"
-            >
-              <PrimaryIcon className="w-4 h-4" aria-hidden="true" />
-              <span>{activeSlide.primaryBtn.label}</span>
-            </Link>
+                    <div className="flex flex-wrap items-center gap-3 pt-2">
+                      <Link
+                        to={slide.primaryBtn.to}
+                        className="inline-flex items-center gap-2 rounded-[8px] bg-[#ED1421] hover:bg-[#C90E19] px-6 py-3.5 text-[14px] sm:text-[15px] font-semibold text-white shadow-red-btn transition-colors"
+                      >
+                        <PrimaryIcon className="w-4 h-4" aria-hidden="true" />
+                        <span>{slide.primaryBtn.label}</span>
+                      </Link>
 
-            {activeSlide.secondaryBtn.href ? (
-              <a
-                href={activeSlide.secondaryBtn.href}
-                className="inline-flex items-center justify-center gap-2 bg-white hover:bg-[#E5F2FC] text-[#1172BD] border-2 border-[#1172BD] font-semibold text-[14px] sm:text-[15px] px-6 py-3 rounded-[8px] transition-colors"
-              >
-                <SecondaryIcon className="w-4 h-4" aria-hidden="true" />
-                <span>{activeSlide.secondaryBtn.label}</span>
-              </a>
-            ) : (
-              <Link
-                to={activeSlide.secondaryBtn.to}
-                className="inline-flex items-center justify-center gap-2 bg-white hover:bg-[#E5F2FC] text-[#1172BD] border-2 border-[#1172BD] font-semibold text-[14px] sm:text-[15px] px-6 py-3 rounded-[8px] transition-colors"
-              >
-                <span>{activeSlide.secondaryBtn.label}</span>
-                <SecondaryIcon className="w-4 h-4" aria-hidden="true" />
-              </Link>
-            )}
-          </div>
-        </div>
-      </div>
+                      {slide.secondaryBtn.href ? (
+                        <a
+                          href={slide.secondaryBtn.href}
+                          className="inline-flex items-center gap-2 rounded-[8px] bg-white hover:bg-[#E5F2FC] border-2 border-[#1172BD] px-6 py-3 text-[14px] sm:text-[15px] font-semibold text-[#1172BD] transition-colors"
+                        >
+                          <SecondaryIcon className="w-4 h-4" aria-hidden="true" />
+                          <span>{slide.secondaryBtn.label}</span>
+                        </a>
+                      ) : (
+                        <Link
+                          to={slide.secondaryBtn.to}
+                          className="inline-flex items-center gap-2 rounded-[8px] bg-white hover:bg-[#E5F2FC] border-2 border-[#1172BD] px-6 py-3 text-[14px] sm:text-[15px] font-semibold text-[#1172BD] transition-colors"
+                        >
+                          <span>{slide.secondaryBtn.label}</span>
+                          <SecondaryIcon className="w-4 h-4" aria-hidden="true" />
+                        </Link>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </SwiperSlide>
+          );
+        })}
+      </Swiper>
 
-      {/* Previous & Next Slider Controls */}
+      {/* Prev / Next Navigation Buttons */}
       <button
         type="button"
-        onClick={prevSlide}
         aria-label="Previous slide"
-        className="hidden md:flex absolute left-4 top-1/2 -translate-y-1/2 z-30 w-10 h-10 rounded-full bg-white/90 hover:bg-[#1172BD] text-[#172435] hover:text-white border border-[#DCE5EE] shadow-hospital items-center justify-center transition-colors"
+        className="hero-prev hidden md:flex absolute left-4 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-white/90 hover:bg-[#1172BD] text-[#172435] hover:text-white border border-[#DCE5EE] shadow-hospital items-center justify-center transition-colors"
       >
         <ChevronLeft className="w-5 h-5" />
       </button>
       <button
         type="button"
-        onClick={nextSlide}
         aria-label="Next slide"
-        className="hidden md:flex absolute right-4 top-1/2 -translate-y-1/2 z-30 w-10 h-10 rounded-full bg-white/90 hover:bg-[#1172BD] text-[#172435] hover:text-white border border-[#DCE5EE] shadow-hospital items-center justify-center transition-colors"
+        className="hero-next hidden md:flex absolute right-4 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-white/90 hover:bg-[#1172BD] text-[#172435] hover:text-white border border-[#DCE5EE] shadow-hospital items-center justify-center transition-colors"
       >
         <ChevronRight className="w-5 h-5" />
       </button>
 
-      {/* Pagination Indicators */}
-      <div className="absolute bottom-5 left-1/2 -translate-x-1/2 z-30 flex items-center gap-2">
-        {slides.map((slide, idx) => (
-          <button
-            key={slide.id}
-            type="button"
-            onClick={() => setCurrentIndex(idx)}
-            aria-label={`Go to slide ${idx + 1}: ${slide.eyebrow}`}
-            aria-current={idx === currentIndex ? 'true' : 'false'}
-            className={`h-2.5 rounded-full transition-all duration-300 ${
-              idx === currentIndex
-                ? 'w-8 bg-[#1172BD]'
-                : 'w-2.5 bg-[#1172BD]/35 hover:bg-[#1172BD]/65'
-            }`}
-          />
-        ))}
-      </div>
+      {/* Pagination Dots */}
+      <div className="hero-pagination absolute bottom-4 left-0 right-0 z-20 flex justify-center gap-2" />
     </section>
   );
 };
