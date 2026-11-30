@@ -1,117 +1,92 @@
 import React from 'react';
-import { Award, GraduationCap, Languages, ShieldCheck, FileCheck, Stethoscope } from 'lucide-react';
-import { useClinic } from '../context/ClinicContext';
+import { Link } from 'react-router-dom';
+import { Calendar, ArrowRight, CheckCircle2, Clock, Award, Stethoscope } from 'lucide-react';
 
-export const DoctorProfile = () => {
-  const { clinicData } = useClinic();
-  const doc = clinicData.doctorProfile || {
-    name: "Dr. Pragyanand Gautam",
-    title: "ENT Specialist",
-    qualification: "MBBS, M.S. (ENT)",
-    specialty: "Ear, Nose and Throat Specialist (Otolaryngologist)",
-    registrationNumber: "State Medical Council Registered",
-    experienceYears: 12,
-    bio: "Dr. Pragyanand Gautam is an experienced Ear, Nose, and Throat (ENT) specialist in Kota. He provides expert medical consultations and specialized diagnostic evaluations for all common and complex ear, nose, and throat concerns with a patient-friendly and compassionate approach.",
-    languages: ["English", "Hindi"],
-    image: "/images/dr-pragyanand-gautam.png",
-    verified: true
-  };
-
+export const DoctorProfile = ({ doctor }) => {
   return (
-    <div className="bg-white rounded-2xl md:rounded-3xl p-6 md:p-8 shadow-hospital border border-border relative overflow-hidden">
-      <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
-        
-        {/* Doctor Photo Column */}
-        <div className="md:col-span-4 flex flex-col items-center text-center">
-          <div className="relative w-52 h-64 md:w-60 md:h-76 rounded-2xl overflow-hidden shadow-lg border-2 border-primary/30 p-1 bg-gradient-to-br from-primary-dark via-[#0b2447] to-primary">
+    <div className="bg-white rounded-[14px] border border-[#DCE5EE] shadow-hospital overflow-hidden">
+      <div className="grid grid-cols-1 lg:grid-cols-12 items-center">
+        {/* Left Column: Doctor Photograph */}
+        <div className="lg:col-span-5 bg-[#E5F2FC] p-6 sm:p-8 flex items-center justify-center h-full">
+          <div className="relative w-full max-w-[340px] aspect-[4/5] rounded-[12px] overflow-hidden border border-[#DCE5EE] bg-white shadow-hospital">
             <img
-              src="/images/dr-pragyanand-gautam.png"
-              alt={`${doc.name || 'Dr. Pragyanand Gautam'} - ENT Specialist Kota`}
-              className="w-full h-full object-cover object-top rounded-xl"
+              src={doctor.image}
+              alt={`${doctor.name} - ${doctor.qualification}, ENT Specialist in Kota`}
+              className="w-full h-full object-cover object-top"
               loading="lazy"
+              width="340"
+              height="425"
             />
-            <span className="absolute top-3 right-3 bg-[#0b2447]/90 backdrop-blur-sm text-white text-[10px] font-extrabold px-2.5 py-1 rounded-full flex items-center gap-1 shadow-md border border-white/20">
-              <ShieldCheck className="w-3.5 h-3.5 text-secondary-light" /> Verified
-            </span>
           </div>
-          <p className="mt-3 text-xs text-text-light font-bold uppercase tracking-wider">
-            Gautam ENT Clinic • Kota
-          </p>
         </div>
 
-        {/* Doctor Details Column */}
-        <div className="md:col-span-8 space-y-4">
-          <div>
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold text-primary bg-primary/10 border border-primary/20 mb-2">
-              <Stethoscope className="w-3.5 h-3.5" />
-              {doc.title || 'ENT Specialist'}
+        {/* Right Column: Verified Doctor Information */}
+        <div className="lg:col-span-7 p-6 sm:p-8 lg:p-10 space-y-5">
+          <div className="space-y-2">
+            <span className="inline-block px-3 py-1 rounded-[8px] bg-[#E5F2FC] text-[#1172BD] text-[12px] font-bold uppercase tracking-wider">
+              Meet Your ENT Specialist
             </span>
-            <h3 className="text-2xl md:text-3xl font-heading font-extrabold text-text">
-              {doc.name || 'Dr. Pragyanand Gautam'}
-            </h3>
-            <p className="text-sm font-bold text-primary mt-0.5">
-              {doc.specialty || 'Ear, Nose and Throat Specialist (Otolaryngologist)'}
+            <h2 className="text-section-title text-[#172435]">
+              {doctor.name}
+            </h2>
+            <p className="text-[15px] sm:text-[16px] font-semibold text-[#1172BD]">
+              {doctor.qualification} • {doctor.specialty}
             </p>
           </div>
 
-          {/* Bio */}
-          <p className="text-sm md:text-base text-text-light leading-relaxed font-normal">
-            {doc.bio || "Dr. Pragyanand Gautam is an experienced Ear, Nose, and Throat (ENT) specialist in Kota. He provides expert medical consultations and specialized diagnostic evaluations for all common and complex ear, nose, and throat concerns with a patient-friendly and compassionate approach."}
+          {/* Verified Credentials Chips */}
+          <div className="flex flex-wrap gap-2.5 text-[13px] font-medium text-[#172435]">
+            <span className="inline-flex items-center gap-1.5 bg-[#F2F6FA] border border-[#DCE5EE] px-3 py-1.5 rounded-[8px]">
+              <Award className="w-4 h-4 text-[#1172BD]" aria-hidden="true" />
+              {doctor.experienceYears}+ Years Experience
+            </span>
+            <span className="inline-flex items-center gap-1.5 bg-[#F2F6FA] border border-[#DCE5EE] px-3 py-1.5 rounded-[8px]">
+              <Stethoscope className="w-4 h-4 text-[#1172BD]" aria-hidden="true" />
+              {doctor.registrationNumber}
+            </span>
+            <span className="inline-flex items-center gap-1.5 bg-[#F2F6FA] border border-[#DCE5EE] px-3 py-1.5 rounded-[8px]">
+              <Clock className="w-4 h-4 text-[#1172BD]" aria-hidden="true" />
+              Mon–Sat: 5:00 PM–8:00 PM
+            </span>
+          </div>
+
+          <p className="text-[15px] text-[#526174] leading-relaxed">
+            {doctor.description}
           </p>
 
-          {/* Information Grid (Kridha Hospital Style) */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-4 border-t border-border">
-            {/* Qualification */}
-            <div className="flex items-start gap-3 p-3 rounded-xl bg-bg-soft border border-border">
-              <div className="w-9 h-9 rounded-lg bg-primary/10 text-primary flex items-center justify-center flex-shrink-0 mt-0.5 border border-primary/20">
-                <GraduationCap className="w-4.5 h-4.5" />
-              </div>
-              <div>
-                <span className="text-[10px] font-bold text-text-light uppercase tracking-wider block">Qualification</span>
-                <span className="text-sm font-extrabold text-text">
-                  {doc.qualification || 'MBBS, M.S. (ENT)'}
-                </span>
+          {/* Areas of Specialization */}
+          {doctor.areasOfConsultation && (
+            <div className="space-y-2 pt-1">
+              <h3 className="text-[14px] font-semibold text-[#172435] uppercase tracking-wider">
+                Areas of Specialization
+              </h3>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                {doctor.areasOfConsultation.map((area, idx) => (
+                  <div key={idx} className="flex items-center gap-2 text-[14px] text-[#526174]">
+                    <CheckCircle2 className="w-4 h-4 text-[#1172BD] flex-shrink-0" aria-hidden="true" />
+                    <span>{area}</span>
+                  </div>
+                ))}
               </div>
             </div>
+          )}
 
-            {/* Registration Number */}
-            <div className="flex items-start gap-3 p-3 rounded-xl bg-bg-soft border border-border">
-              <div className="w-9 h-9 rounded-lg bg-secondary/10 text-secondary flex items-center justify-center flex-shrink-0 mt-0.5 border border-secondary/20">
-                <FileCheck className="w-4.5 h-4.5" />
-              </div>
-              <div>
-                <span className="text-[10px] font-bold text-text-light uppercase tracking-wider block">Registration</span>
-                <span className="text-sm font-extrabold text-text">
-                  {doc.registrationNumber || 'State Medical Council Registered'}
-                </span>
-              </div>
-            </div>
-
-            {/* Languages Spoken */}
-            <div className="flex items-start gap-3 p-3 rounded-xl bg-bg-soft border border-border">
-              <div className="w-9 h-9 rounded-lg bg-[#25D366]/10 text-emerald-600 flex items-center justify-center flex-shrink-0 mt-0.5 border border-emerald-200">
-                <Languages className="w-4.5 h-4.5" />
-              </div>
-              <div>
-                <span className="text-[10px] font-bold text-text-light uppercase tracking-wider block">Languages Spoken</span>
-                <span className="text-sm font-extrabold text-text">
-                  {doc.languages && doc.languages.length > 0 ? doc.languages.join(', ') : 'English, Hindi'}
-                </span>
-              </div>
-            </div>
-
-            {/* Clinical Experience */}
-            <div className="flex items-start gap-3 p-3 rounded-xl bg-bg-soft border border-border">
-              <div className="w-9 h-9 rounded-lg bg-gold/15 text-gold-dark flex items-center justify-center flex-shrink-0 mt-0.5 border border-gold/30">
-                <Award className="w-4.5 h-4.5" />
-              </div>
-              <div>
-                <span className="text-[10px] font-bold text-text-light uppercase tracking-wider block">Clinical Experience</span>
-                <span className="text-sm font-extrabold text-text">
-                  12+ Years Practice
-                </span>
-              </div>
-            </div>
+          {/* Action Buttons */}
+          <div className="flex flex-wrap items-center gap-3 pt-3">
+            <Link
+              to="/appointment"
+              className="inline-flex items-center justify-center gap-2 bg-[#ED1421] hover:bg-[#C90E19] text-white font-semibold text-[14px] sm:text-[15px] px-6 py-3 rounded-[8px] shadow-red-btn transition-colors"
+            >
+              <Calendar className="w-4 h-4" aria-hidden="true" />
+              <span>Book Appointment</span>
+            </Link>
+            <Link
+              to="/doctors"
+              className="inline-flex items-center justify-center gap-2 bg-white hover:bg-[#E5F2FC] text-[#1172BD] border border-[#1172BD] font-semibold text-[14px] sm:text-[15px] px-6 py-3 rounded-[8px] transition-colors"
+            >
+              <span>View Doctor Profile</span>
+              <ArrowRight className="w-4 h-4" aria-hidden="true" />
+            </Link>
           </div>
         </div>
       </div>

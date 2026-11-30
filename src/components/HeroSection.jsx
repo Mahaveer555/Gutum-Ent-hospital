@@ -1,158 +1,193 @@
-import React from 'react';
-import { motion } from 'framer-motion';
-import { Phone, Calendar, Navigation, ShieldCheck, Award, Clock, CheckCircle2 } from 'lucide-react';
-import { clinicData, getWhatsAppUrl } from '../data/clinic';
+import React, { useState, useEffect, useCallback } from 'react';
+import { Link } from 'react-router-dom';
+import { Calendar, Phone, ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react';
+import { clinicData } from '../data/clinic';
+
+const slides = [
+  {
+    id: 'ent-care',
+    eyebrow: 'SPECIALIZED ENT CARE',
+    heading: 'Advanced Ear, Nose & Throat Care',
+    description:
+      'Specialized ENT consultations, diagnostic evaluations and personalized treatment for ear, nose and throat conditions in Kota.',
+    primaryBtn: { label: 'Book Appointment', to: '/appointment', icon: Calendar },
+    secondaryBtn: { label: 'Call Now', href: `tel:${clinicData.rawPhone}`, icon: Phone },
+    image: '/images/clinic/examination_room.webp',
+    alt: 'Modern ENT examination suite at Gautam ENT Clinic Kota',
+  },
+  {
+    id: 'ear-care',
+    eyebrow: 'EAR & HEARING CARE',
+    heading: 'Better Hearing. Better Living.',
+    description:
+      'Professional evaluation and treatment for ear infections, hearing problems, tinnitus and other ear-related conditions.',
+    primaryBtn: { label: 'Book Appointment', to: '/appointment', icon: Calendar },
+    secondaryBtn: { label: 'Explore Treatments', to: '/services?category=Ear', icon: ArrowRight },
+    image: '/images/ai-services/hearing-audiometry.webp',
+    alt: 'Ear and hearing audiometry evaluation',
+  },
+  {
+    id: 'nose-sinus',
+    eyebrow: 'NOSE & SINUS CARE',
+    heading: 'Breathe Better. Live Better.',
+    description:
+      'Specialized evaluation for sinus problems, nasal allergies, nasal blockage and breathing difficulties.',
+    primaryBtn: { label: 'Book Appointment', to: '/appointment', icon: Calendar },
+    secondaryBtn: { label: 'Explore Treatments', to: '/services?category=Nose', icon: ArrowRight },
+    image: '/images/ai-services/sinus-care.webp',
+    alt: 'Nasal and sinus care consultation',
+  },
+  {
+    id: 'throat-care',
+    eyebrow: 'SPECIALIZED THROAT CARE',
+    heading: 'Expert Care for Your Throat & Voice',
+    description:
+      'Professional consultation for throat infections, tonsil problems, swallowing difficulties and voice-related concerns.',
+    primaryBtn: { label: 'Book Appointment', to: '/appointment', icon: Calendar },
+    secondaryBtn: { label: 'Call Now', href: `tel:${clinicData.rawPhone}`, icon: Phone },
+    image: '/images/ai-services/throat-care.webp',
+    alt: 'Throat and voice specialist consultation',
+  },
+];
 
 export const HeroSection = () => {
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const [isPaused, setIsPaused] = useState(false);
+
+  const nextSlide = useCallback(() => {
+    setCurrentIndex((prev) => (prev + 1) % slides.length);
+  }, []);
+
+  const prevSlide = useCallback(() => {
+    setCurrentIndex((prev) => (prev - 1 + slides.length) % slides.length);
+  }, []);
+
+  useEffect(() => {
+    if (isPaused) return;
+    const timer = setInterval(nextSlide, 5500);
+    return () => clearInterval(timer);
+  }, [isPaused, nextSlide]);
+
+  const activeSlide = slides[currentIndex];
+  const PrimaryIcon = activeSlide.primaryBtn.icon;
+  const SecondaryIcon = activeSlide.secondaryBtn.icon;
+
   return (
-    <section className="relative w-full bg-gradient-to-br from-[#0b2447] via-[#1578c9] to-[#0b5ea8] text-white overflow-hidden pt-8 pb-16 md:py-20 lg:py-24">
-      {/* Background Decorative Mesh & Ambient Glow (Matching Kridha Hospital Style) */}
-      <div className="absolute inset-0 pointer-events-none overflow-hidden">
-        <div className="absolute -top-24 -left-24 w-96 h-96 bg-secondary/20 rounded-full filter blur-[120px]" />
-        <div className="absolute top-1/2 right-0 w-[500px] h-[500px] bg-primary-dark/40 rounded-full filter blur-[140px]" />
-        <div className="absolute -bottom-20 left-1/3 w-80 h-80 bg-white/10 rounded-full filter blur-[100px]" />
+    <section
+      className="relative w-full h-[460px] sm:h-[500px] lg:h-[560px] overflow-hidden bg-[#F2F6FA] border-b border-[#DCE5EE]"
+      onMouseEnter={() => setIsPaused(true)}
+      onMouseLeave={() => setIsPaused(false)}
+      onFocus={() => setIsPaused(true)}
+      onBlur={() => setIsPaused(false)}
+      aria-roledescription="carousel"
+      aria-label="Gautam ENT Clinic Featured Services"
+    >
+      {/* Background Slides (Full-Width) */}
+      {slides.map((slide, idx) => (
+        <div
+          key={slide.id}
+          className={`absolute inset-0 transition-opacity duration-700 ease-out ${
+            idx === currentIndex ? 'opacity-100 z-10' : 'opacity-0 z-0 pointer-events-none'
+          }`}
+          aria-hidden={idx !== currentIndex}
+        >
+          <img
+            src={slide.image}
+            alt={slide.alt}
+            className="w-full h-full object-cover object-right md:object-center"
+            loading={idx === 0 ? 'eager' : 'lazy'}
+            fetchPriority={idx === 0 ? 'high' : 'auto'}
+          />
+          {/* Light Blue / White Readability Overlay */}
+          <div
+            className="absolute inset-0"
+            style={{
+              background:
+                'linear-gradient(90deg, rgba(255,255,255,0.96) 0%, rgba(242,246,250,0.90) 45%, rgba(229,242,252,0.55) 72%, rgba(17,114,189,0.12) 100%)',
+            }}
+          />
+        </div>
+      ))}
+
+      {/* Foreground Content Container */}
+      <div className="relative z-20 max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 h-full flex items-center">
+        <div className="max-w-2xl space-y-4 sm:space-y-5">
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-[8px] bg-[#E5F2FC] border border-[#1172BD]/20 text-[#1172BD] text-[12px] sm:text-[13px] font-bold tracking-wider uppercase">
+            <span>{activeSlide.eyebrow}</span>
+          </div>
+
+          <h1 className="text-hero-title text-[#1172BD] tracking-tight">
+            {activeSlide.heading}
+          </h1>
+
+          <p className="text-[15px] sm:text-[17px] text-[#526174] leading-relaxed max-w-xl font-normal">
+            {activeSlide.description}
+          </p>
+
+          <div className="flex flex-wrap items-center gap-3 pt-2">
+            <Link
+              to={activeSlide.primaryBtn.to}
+              className="inline-flex items-center justify-center gap-2 bg-[#ED1421] hover:bg-[#C90E19] text-white font-semibold text-[14px] sm:text-[15px] px-6 py-3.5 rounded-[8px] shadow-red-btn transition-colors"
+            >
+              <PrimaryIcon className="w-4 h-4" aria-hidden="true" />
+              <span>{activeSlide.primaryBtn.label}</span>
+            </Link>
+
+            {activeSlide.secondaryBtn.href ? (
+              <a
+                href={activeSlide.secondaryBtn.href}
+                className="inline-flex items-center justify-center gap-2 bg-white hover:bg-[#E5F2FC] text-[#1172BD] border-2 border-[#1172BD] font-semibold text-[14px] sm:text-[15px] px-6 py-3 rounded-[8px] transition-colors"
+              >
+                <SecondaryIcon className="w-4 h-4" aria-hidden="true" />
+                <span>{activeSlide.secondaryBtn.label}</span>
+              </a>
+            ) : (
+              <Link
+                to={activeSlide.secondaryBtn.to}
+                className="inline-flex items-center justify-center gap-2 bg-white hover:bg-[#E5F2FC] text-[#1172BD] border-2 border-[#1172BD] font-semibold text-[14px] sm:text-[15px] px-6 py-3 rounded-[8px] transition-colors"
+              >
+                <span>{activeSlide.secondaryBtn.label}</span>
+                <SecondaryIcon className="w-4 h-4" aria-hidden="true" />
+              </Link>
+            )}
+          </div>
+        </div>
       </div>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center">
-          
-          {/* Left Hero Content */}
-          <motion.div 
-            initial={{ opacity: 0, y: 25 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, ease: "easeOut" }}
-            className="lg:col-span-7 space-y-6 sm:space-y-8 text-center lg:text-left"
-          >
-            {/* Trust Badge */}
-            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 border border-white/20 backdrop-blur-md text-xs sm:text-sm font-semibold text-white shadow-sm">
-              <ShieldCheck className="w-4 h-4 text-secondary-light" />
-              <span>Top Rated ENT Care in Kota • Best ENT Doctor Near You</span>
-            </div>
+      {/* Previous & Next Slider Controls */}
+      <button
+        type="button"
+        onClick={prevSlide}
+        aria-label="Previous slide"
+        className="hidden md:flex absolute left-4 top-1/2 -translate-y-1/2 z-30 w-10 h-10 rounded-full bg-white/90 hover:bg-[#1172BD] text-[#172435] hover:text-white border border-[#DCE5EE] shadow-hospital items-center justify-center transition-colors"
+      >
+        <ChevronLeft className="w-5 h-5" />
+      </button>
+      <button
+        type="button"
+        onClick={nextSlide}
+        aria-label="Next slide"
+        className="hidden md:flex absolute right-4 top-1/2 -translate-y-1/2 z-30 w-10 h-10 rounded-full bg-white/90 hover:bg-[#1172BD] text-[#172435] hover:text-white border border-[#DCE5EE] shadow-hospital items-center justify-center transition-colors"
+      >
+        <ChevronRight className="w-5 h-5" />
+      </button>
 
-            {/* Main Headline */}
-            <h1 className="text-3xl sm:text-5xl lg:text-6xl font-heading font-extrabold text-white tracking-tight leading-[1.14]">
-              Best ENT Specialist in Kota <br className="hidden sm:block" />
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-white via-sky-100 to-secondary-light">
-                Ear, Nose, Throat &amp; Oral Care
-              </span>
-            </h1>
-
-            {/* Sub-description */}
-            <p className="text-base sm:text-lg text-white/90 max-w-2xl mx-auto lg:mx-0 leading-relaxed font-normal">
-              Looking for the <strong className="text-white font-semibold">best ENT specialist in Kota</strong> or <strong className="text-white font-semibold">best ENT doctor near me</strong>? Visit Gautam ENT Clinic for specialized clinical diagnosis by <strong className="text-white font-semibold">Dr. Pragyanand Gautam (MBBS, M.S. ENT)</strong>.
-            </p>
-
-            {/* Action Buttons: WhatsApp, Call, Directions */}
-            <div className="flex flex-wrap items-center justify-center lg:justify-start gap-3 sm:gap-4 pt-2">
-              <a
-                href={getWhatsAppUrl("Hello Gautam ENT Clinic, I would like to book an appointment with Dr. Pragyanand Gautam.")}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2.5 bg-[#25D366] hover:bg-[#20bd5a] text-white font-bold text-sm sm:text-base px-6 py-3.5 rounded-xl shadow-lg shadow-emerald-950/20 hover:shadow-emerald-600/30 transition-all duration-300 transform hover:-translate-y-0.5 active:translate-y-0"
-              >
-                <Calendar className="w-5 h-5" />
-                <span>Book Appointment</span>
-              </a>
-
-              <a
-                href={`tel:${clinicData.rawPhone}`}
-                className="inline-flex items-center justify-center gap-2.5 bg-white text-primary-dark hover:bg-sky-50 font-bold text-sm sm:text-base px-6 py-3.5 rounded-xl shadow-md hover:shadow-lg transition-all duration-300 transform hover:-translate-y-0.5"
-              >
-                <Phone className="w-5 h-5 text-primary" />
-                <span>Call Now</span>
-              </a>
-
-              <a
-                href={clinicData.directionsUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2.5 bg-white/10 hover:bg-white/20 text-white font-semibold text-sm sm:text-base px-5 py-3.5 rounded-xl border border-white/25 hover:border-white/40 transition-all duration-300 backdrop-blur-sm"
-              >
-                <Navigation className="w-4 h-4 text-secondary-light" />
-                <span>Get Directions</span>
-              </a>
-            </div>
-
-            {/* Key Clinic Quick Highlights */}
-            <div className="pt-4 border-t border-white/15 grid grid-cols-2 sm:grid-cols-3 gap-4 text-left max-w-xl mx-auto lg:mx-0">
-              <div className="flex items-center gap-2 text-xs sm:text-sm text-white/90">
-                <CheckCircle2 className="w-4 h-4 text-secondary-light flex-shrink-0" />
-                <span>M.S. (ENT) Specialist</span>
-              </div>
-              <div className="flex items-center gap-2 text-xs sm:text-sm text-white/90">
-                <CheckCircle2 className="w-4 h-4 text-secondary-light flex-shrink-0" />
-                <span>Diagnostic Microscope</span>
-              </div>
-              <div className="flex items-center gap-2 text-xs sm:text-sm text-white/90">
-                <CheckCircle2 className="w-4 h-4 text-secondary-light flex-shrink-0" />
-                <span>In-House Pharmacy</span>
-              </div>
-            </div>
-
-          </motion.div>
-
-          {/* Right Hero Visual Card */}
-          <motion.div 
-            initial={{ opacity: 0, scale: 0.95 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.8, delay: 0.2 }}
-            className="lg:col-span-5 relative"
-          >
-            <div className="relative mx-auto max-w-md lg:max-w-none">
-              {/* Decorative Frame Glow */}
-              <div className="absolute -inset-1 rounded-3xl bg-gradient-to-r from-secondary to-primary-light opacity-30 blur-xl" />
-
-              {/* Main Card Container */}
-              <div className="relative bg-white/10 border border-white/20 rounded-2xl overflow-hidden shadow-2xl backdrop-blur-xl">
-                <div className="relative h-64 sm:h-76 w-full overflow-hidden bg-slate-900">
-                  <img
-                    src="/images/clinic/clinic_exterior_primary.webp"
-                    alt="Gautam ENT Clinic storefront and medical building in Kota"
-                    className="w-full h-full object-cover object-center"
-                    loading="eager"
-                    fetchPriority="high"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#0b2447] via-[#0b2447]/30 to-transparent" />
-                  
-                  {/* Badge on Image */}
-                  <div className="absolute top-4 left-4 bg-[#0b2447]/90 backdrop-blur-md text-white text-xs font-semibold px-3 py-1.5 rounded-lg border border-white/15 flex items-center gap-1.5 shadow-md">
-                    <Award className="w-3.5 h-3.5 text-secondary-light" />
-                    <span>Shrinathpuram-A, Kota</span>
-                  </div>
-                </div>
-
-                {/* Doctor & Quick Info Strip on Hero Visual */}
-                <div className="p-5 space-y-4 bg-[#0b2447]/90 backdrop-blur-md border-t border-white/10">
-                  <div className="flex items-center gap-4">
-                    <div className="w-14 h-14 rounded-full overflow-hidden border-2 border-secondary flex-shrink-0 bg-slate-800 shadow-md">
-                      <img 
-                        src="/images/dr-pragyanand-gautam.png" 
-                        alt="Dr. Pragyanand Gautam - Best ENT Specialist in Kota" 
-                        className="w-full h-full object-cover object-top"
-                      />
-                    </div>
-                    <div>
-                      <h3 className="font-heading font-bold text-base text-white">Dr. Pragyanand Gautam</h3>
-                      <p className="text-xs text-secondary-light font-semibold">MBBS, M.S. (ENT)</p>
-                      <p className="text-[11px] text-white/70">12+ Years Clinical Excellence</p>
-                    </div>
-                  </div>
-
-                  <div className="bg-white/10 p-3 rounded-xl border border-white/10 flex items-center justify-between text-xs text-white">
-                    <div className="flex items-center gap-2">
-                      <Clock className="w-4 h-4 text-secondary-light" />
-                      <span>Mon - Sat: 5:00 PM - 8:00 PM</span>
-                    </div>
-                    <span className="text-[10px] bg-secondary/20 text-secondary-light px-2.5 py-0.5 rounded-full border border-secondary/30 font-semibold">
-                      Open Today
-                    </span>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </motion.div>
-
-        </div>
+      {/* Pagination Indicators */}
+      <div className="absolute bottom-5 left-1/2 -translate-x-1/2 z-30 flex items-center gap-2">
+        {slides.map((slide, idx) => (
+          <button
+            key={slide.id}
+            type="button"
+            onClick={() => setCurrentIndex(idx)}
+            aria-label={`Go to slide ${idx + 1}: ${slide.eyebrow}`}
+            aria-current={idx === currentIndex ? 'true' : 'false'}
+            className={`h-2.5 rounded-full transition-all duration-300 ${
+              idx === currentIndex
+                ? 'w-8 bg-[#1172BD]'
+                : 'w-2.5 bg-[#1172BD]/35 hover:bg-[#1172BD]/65'
+            }`}
+          />
+        ))}
       </div>
     </section>
   );

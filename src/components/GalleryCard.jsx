@@ -1,33 +1,43 @@
 import React from 'react';
-import { motion } from 'framer-motion';
-import { Maximize2 } from 'lucide-react';
+import { Expand } from 'lucide-react';
 
 export const GalleryCard = ({ item, onClick }) => {
   return (
-    <motion.div
-      whileHover={{ y: -4 }}
-      transition={{ duration: 0.25, ease: 'easeOut' }}
+    <button
+      type="button"
       onClick={onClick}
-      className="bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-hospital-lg transition-all duration-300 cursor-pointer group relative w-full aspect-[4/3] border border-border hover:border-primary/60"
+      className="group relative w-full text-left bg-white rounded-[10px] border border-[#DCE5EE] hover:border-[#1172BD] shadow-hospital overflow-hidden transition-all duration-300 focus:outline-none"
     >
-      <div className="relative w-full h-full overflow-hidden bg-bg-soft">
+      <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#F2F6FA]">
         <img
           src={item.src}
-          alt={item.alt || item.title || "Gautam ENT Clinic"}
-          className={`w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ${
-            item.objectPosition || 'object-center'
-          }`}
+          alt={item.title || 'Gautam ENT Clinic Kota Photo'}
+          className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500"
           loading="lazy"
+          width="400"
+          height="300"
         />
-
-        {/* Hover overlay with subtle zoom indicator (Kridha style) */}
-        <div className="absolute inset-0 bg-[#0b2447]/30 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center p-4 z-10 pointer-events-none">
-          <div className="w-12 h-12 rounded-full bg-white/95 backdrop-blur-md text-primary flex items-center justify-center shadow-lg transform scale-75 group-hover:scale-100 transition-transform duration-300">
-            <Maximize2 className="w-5 h-5 text-primary" />
-          </div>
+        <div className="absolute inset-0 bg-[#0C4C85]/0 group-hover:bg-[#0C4C85]/25 transition-colors duration-300 flex items-center justify-center">
+          <span className="opacity-0 group-hover:opacity-100 transition-opacity duration-300 w-10 h-10 rounded-full bg-white text-[#1172BD] flex items-center justify-center shadow-hospital">
+            <Expand className="w-4 h-4" aria-hidden="true" />
+          </span>
         </div>
       </div>
-    </motion.div>
+      {(item.title || item.caption) && (
+        <div className="p-3.5">
+          {item.title && (
+            <h3 className="text-[14px] font-semibold text-[#172435] group-hover:text-[#1172BD] transition-colors truncate">
+              {item.title}
+            </h3>
+          )}
+          {item.caption && (
+            <p className="text-[12px] text-[#526174] mt-0.5 line-clamp-1">
+              {item.caption}
+            </p>
+          )}
+        </div>
+      )}
+    </button>
   );
 };
 

@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
 import { Filter } from 'lucide-react';
 import { SEOHead } from '../utils/seo';
 import { Breadcrumb } from '../components/Breadcrumb';
@@ -11,30 +10,19 @@ export const Gallery = () => {
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [lightboxIndex, setLightboxIndex] = useState(null);
 
-  const filteredItems = selectedCategory === 'All' 
-    ? galleryData 
-    : galleryData.filter(item => item.category === selectedCategory);
+  const filteredItems =
+    selectedCategory === 'All'
+      ? galleryData
+      : galleryData.filter((item) => item.category === selectedCategory);
 
   const activeItem = lightboxIndex !== null ? filteredItems[lightboxIndex] : null;
-
-  const handleNext = () => {
-    if (lightboxIndex !== null && lightboxIndex < filteredItems.length - 1) {
-      setLightboxIndex(lightboxIndex + 1);
-    }
-  };
-
-  const handlePrev = () => {
-    if (lightboxIndex !== null && lightboxIndex > 0) {
-      setLightboxIndex(lightboxIndex - 1);
-    }
-  };
 
   return (
     <>
       <SEOHead
-        title="Clinic Photo Gallery | Best ENT Clinic in Kota"
-        description="Take a photo tour of Gautam ENT Clinic in Shrinathpuram-A Kota. View our precision ENT surgical microscope, patient examination suites, and modern facilities."
-        keywords="best ent clinic in kota, best ent specialist in kota, best ent dr near me, ent equipment kota, gautam ent clinic photos"
+        title="Clinic Photo Gallery | Gautam ENT Clinic Kota"
+        description="Explore Gautam ENT Clinic in Shrinathpuram-A, Kota. View our ENT surgical microscope, examination suite, and clinic facilities."
+        keywords="Gautam ENT Clinic photos, ENT clinic in Shrinathpuram Kota, ENT equipment Kota"
         canonical="https://gautamentclinic.com/gallery"
         breadcrumbs={[
           { name: 'Home', url: 'https://gautamentclinic.com/' },
@@ -42,43 +30,38 @@ export const Gallery = () => {
         ]}
       />
 
-      <div className="space-y-12 pb-16 bg-bg-soft min-h-screen text-text">
-        {/* Gallery Hero Banner with Kridha Gradient */}
-        <section className="bg-gradient-to-br from-[#0b2447] via-[#1578c9] to-[#0b5ea8] text-white py-14 md:py-20 relative overflow-hidden">
-          <div className="absolute inset-0 pointer-events-none opacity-25">
-            <div className="absolute top-0 right-1/4 w-80 h-80 bg-secondary rounded-full filter blur-[120px]" />
-            <div className="absolute bottom-0 left-10 w-72 h-72 bg-white rounded-full filter blur-[120px] opacity-15" />
-          </div>
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+      <div className="bg-[#F2F6FA] min-h-screen text-[#172435]">
+        {/* Clean Medical Breadcrumb Banner */}
+        <section className="bg-[#E5F2FC] border-b border-[#DCE5EE] py-10 md:py-14">
+          <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 space-y-3">
             <Breadcrumb current="Gallery" />
-            <div className="mt-4 space-y-2">
-              <h1 className="text-3xl sm:text-4xl md:text-5xl font-heading font-extrabold text-white tracking-tight">
-                Clinic Gallery
-              </h1>
-              <p className="text-base md:text-lg text-white/90 max-w-2xl font-normal leading-relaxed">
-                Explore the clinic facilities, diagnostic equipment, certificates, and interior spaces of our Kota clinic.
-              </p>
-            </div>
+            <h1 className="text-section-title text-[#172435]">
+              Clinic Gallery
+            </h1>
+            <p className="text-[15px] sm:text-[17px] text-[#526174] max-w-2xl leading-relaxed">
+              Explore the clinic facilities, diagnostic equipment, certificates, and consultation spaces of Gautam ENT Clinic, Kota.
+            </p>
           </div>
         </section>
 
         {/* Category Filters */}
-        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center gap-2.5 overflow-x-auto pb-2 scrollbar-none border-b border-border">
-            <span className="text-xs font-bold text-text uppercase tracking-wider flex items-center gap-1.5 mr-2 flex-shrink-0">
-              <Filter className="w-4 h-4 text-primary" /> Filter:
+        <section className="bg-white border-b border-[#DCE5EE] py-4">
+          <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 flex items-center gap-2.5 overflow-x-auto scrollbar-none">
+            <span className="text-[13px] font-semibold text-[#526174] flex items-center gap-1.5 mr-2 flex-shrink-0">
+              <Filter className="w-4 h-4 text-[#1172BD]" /> Filter:
             </span>
             {galleryCategories.map((cat) => (
               <button
                 key={cat}
+                type="button"
                 onClick={() => {
                   setSelectedCategory(cat);
                   setLightboxIndex(null);
                 }}
-                className={`text-xs font-bold px-4 py-2 rounded-xl transition-all duration-200 whitespace-nowrap flex-shrink-0 ${
+                className={`text-[13px] font-semibold px-4 py-2 rounded-[8px] transition-colors whitespace-nowrap flex-shrink-0 ${
                   selectedCategory === cat
-                    ? 'bg-primary text-white shadow-blue-btn'
-                    : 'bg-white text-text border border-border shadow-sm hover:border-primary hover:text-primary'
+                    ? 'bg-[#1172BD] text-white'
+                    : 'bg-[#F2F6FA] text-[#172435] border border-[#DCE5EE] hover:bg-[#E5F2FC] hover:text-[#1172BD]'
                 }`}
               >
                 {cat}
@@ -88,30 +71,18 @@ export const Gallery = () => {
         </section>
 
         {/* Photos Grid */}
-        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <motion.div 
-            layout
-            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"
-          >
-            <AnimatePresence mode="popLayout">
+        <section className="section-pad">
+          <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
               {filteredItems.map((item, idx) => (
-                <motion.div
-                  layout
-                  initial={{ opacity: 0, scale: 0.95 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0, scale: 0.95 }}
-                  transition={{ duration: 0.3 }}
+                <GalleryCard
                   key={item.id}
-                  className=""
-                >
-                  <GalleryCard
-                    item={item}
-                    onClick={() => setLightboxIndex(idx)}
-                  />
-                </motion.div>
+                  item={item}
+                  onClick={() => setLightboxIndex(idx)}
+                />
               ))}
-            </AnimatePresence>
-          </motion.div>
+            </div>
+          </div>
         </section>
 
         {/* Full-Screen Lightbox Modal */}
@@ -121,9 +92,17 @@ export const Gallery = () => {
             title={activeItem.title}
             caption={activeItem.caption}
             category={activeItem.category}
+            currentIndex={lightboxIndex}
+            totalCount={filteredItems.length}
             onClose={() => setLightboxIndex(null)}
-            onPrev={lightboxIndex > 0 ? handlePrev : null}
-            onNext={lightboxIndex < filteredItems.length - 1 ? handleNext : null}
+            onPrev={
+              lightboxIndex > 0 ? () => setLightboxIndex(lightboxIndex - 1) : null
+            }
+            onNext={
+              lightboxIndex < filteredItems.length - 1
+                ? () => setLightboxIndex(lightboxIndex + 1)
+                : null
+            }
           />
         )}
       </div>

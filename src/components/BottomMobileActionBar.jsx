@@ -1,42 +1,36 @@
 import React from 'react';
-import { Phone, MessageCircle, Navigation } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { Phone, MessageCircle, Calendar } from 'lucide-react';
 import { clinicData, getWhatsAppUrl } from '../data/clinic';
 
 export const BottomMobileActionBar = () => {
   return (
-    <div className="fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-border shadow-2xl p-2.5 sm:hidden block">
-      <div className="grid grid-cols-3 gap-2 max-w-md mx-auto">
-        {/* Call Now */}
-        <a
-          href={`tel:${clinicData.rawPhone}`}
-          className="flex flex-col items-center justify-center min-h-[44px] py-1 px-1 rounded-xl bg-gradient-to-r from-primary to-primary-dark text-white font-bold text-xs gap-1 active:scale-95 transition-transform shadow-blue-btn"
-        >
-          <Phone className="w-4 h-4 animate-ring" />
-          <span>Call Now</span>
-        </a>
+    <div className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-[#DCE5EE] shadow-hospital-lg px-2 py-2 grid grid-cols-3 gap-2">
+      <a
+        href={`tel:${clinicData.rawPhone}`}
+        className="flex items-center justify-center gap-1.5 bg-[#1172BD] text-white font-semibold text-[12px] py-2.5 rounded-[8px]"
+      >
+        <Phone className="w-3.5 h-3.5" aria-hidden="true" />
+        <span>Call Now</span>
+      </a>
 
-        {/* WhatsApp */}
-        <a
-          href={getWhatsAppUrl("Hello Gautam ENT Clinic, I would like to request a consultation slot.")}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="flex flex-col items-center justify-center min-h-[44px] py-1 px-1 rounded-xl bg-[#25D366] text-white font-bold text-xs gap-1 active:scale-95 transition-transform shadow-sm"
-        >
-          <MessageCircle className="w-4 h-4" />
-          <span>WhatsApp</span>
-        </a>
+      <Link
+        to="/appointment"
+        className="flex items-center justify-center gap-1.5 bg-[#ED1421] text-white font-semibold text-[12px] py-2.5 rounded-[8px]"
+      >
+        <Calendar className="w-3.5 h-3.5" aria-hidden="true" />
+        <span>Book</span>
+      </Link>
 
-        {/* Get Directions */}
-        <a
-          href={clinicData.directionsUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="flex flex-col items-center justify-center min-h-[44px] py-1 px-1 rounded-xl bg-bg-soft border border-border text-text font-bold text-xs gap-1 active:scale-95 transition-transform hover:border-primary/40"
-        >
-          <Navigation className="w-4 h-4 text-primary" />
-          <span>Directions</span>
-        </a>
-      </div>
+      <a
+        href={getWhatsAppUrl()}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="flex items-center justify-center gap-1.5 bg-[#25D366] text-white font-semibold text-[12px] py-2.5 rounded-[8px]"
+      >
+        <MessageCircle className="w-3.5 h-3.5" aria-hidden="true" />
+        <span>WhatsApp</span>
+      </a>
     </div>
   );
 };

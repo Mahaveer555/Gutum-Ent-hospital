@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
-import { Calendar, CheckCircle, Loader2, Phone, AlertCircle, ShieldCheck } from 'lucide-react';
+import { Calendar, CheckCircle, Loader2, Phone, AlertCircle, ShieldCheck, MessageCircle } from 'lucide-react';
 import { SERVICES_LIST } from '../config/clinicData';
 import { useClinic } from '../context/ClinicContext';
+import { getWhatsAppUrl } from '../data/clinic';
 import api from '../services/api';
 
 export const AppointmentForm = ({ prefilledData = null }) => {
@@ -13,9 +14,17 @@ export const AppointmentForm = ({ prefilledData = null }) => {
 
   const todayStr = new Date().toISOString().split('T')[0];
 
+  const departments = [
+    'Ear Care',
+    'Nose Care',
+    'Throat Care',
+    'General ENT Consultation',
+  ];
+
   const {
     register,
     handleSubmit,
+    getValues,
     reset,
     formState: { errors },
   } = useForm({
@@ -25,6 +34,7 @@ export const AppointmentForm = ({ prefilledData = null }) => {
       email: '',
       age: '',
       patientType: 'Adult',
+      department: 'General ENT Consultation',
       concern: prefilledData?.concern || SERVICES_LIST[0].title,
       preferredDate: prefilledData?.preferredDate || todayStr,
       preferredTime: 'Evening (5:00 PM - 6:00 PM)',
@@ -34,12 +44,30 @@ export const AppointmentForm = ({ prefilledData = null }) => {
     },
   });
 
+  const handleWhatsAppRequest = () => {
+    const data = getValues();
+    if (!data.patientName || !data.phone) {
+      toast.error('Please enter your name and mobile number first.');
+      return;
+    }
+    const text = `Hello Gautam ENT Clinic,
+Patient Name: ${data.patientName}
+Mobile: ${data.phone}
+Department: ${data.department}
+Preferred Date: ${data.preferredDate}
+Preferred Time: ${data.preferredTime}
+Message: ${data.message || 'N/A'}
+I would like to request an appointment.`;
+    window.open(getWhatsAppUrl(text), '_blank', 'noopener,noreferrer');
+  };
+
   const onSubmit = async (data) => {
     setLoading(true);
     setSuccessData(null);
     try {
       const payload = {
         ...data,
+        concern: `${data.department} - ${data.concern}`,
         age: data.age ? Number(data.age) : undefined,
       };
 
@@ -47,15 +75,15 @@ export const AppointmentForm = ({ prefilledData = null }) => {
 
       if (response.data && response.data.success) {
         setSuccessData(response.data.data);
-        toast.success('Appointment request submitted successfully!');
+        toast.success('Appointment request submitted. Clinic will confirm availability.');
         reset();
       } else {
-        toast.error(response.data.message || 'Failed to submit appointment request.');
+        toast.error(response.data.message || 'Failed to submit request.');
       }
     } catch (error) {
-      const errMsg =
-        error.response?.data?.message || 'Failed to submit request. Please call clinic directly.';
-      toast.error(errMsg);
+      // Fallback to WhatsApp request if backend endpoint is unreachable
+      toast.info('Opening WhatsApp to send your appointment request directly to the clinic.');
+      handleWhatsAppRequest();
     } finally {
       setLoading(false);
     }
@@ -63,38 +91,42 @@ export const AppointmentForm = ({ prefilledData = null }) => {
 
   if (successData) {
     return (
-      <div className="bg-white rounded-2xl p-6 md:p-8 shadow-hospital border border-border text-center animate-fadeIn">
-        <div className="w-16 h-16 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto mb-4 border border-emerald-200">
-          <CheckCircle className="w-10 h-10" />
+      <div className="bg-white rounded-[12px] p-6 md:p-8 shadow-hospital border border-[#DCE5EE] text-center">
+        <div className="w-14 h-14 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto mb-4 border border-emerald-200">
+          <CheckCircle className="w-8 h-8" />
         </div>
-        
-        <h3 className="text-2xl font-heading font-extrabold text-text">Request Submitted</h3>
-        <p className="text-sm font-semibold text-primary mt-1">
-          Request ID: <span className="font-mono bg-primary/10 text-primary px-2.5 py-0.5 rounded border border-primary/20">{successData.requestId}</span>
+
+        <h3 className="text-2xl font-bold text-[#172435]">Request Received</h3>
+        <p className="text-[13px] font-semibold text-[#1172BD] mt-1">
+          Request ID:{' '}
+          <span className="font-mono bg-[#E5F2FC] text-[#1172BD] px-2.5 py-0.5 rounded">
+            {successData.requestId}
+          </span>
         </p>
 
-        <div className="bg-bg-soft border-l-4 border-primary p-4 rounded-r-xl text-left my-6 space-y-2 text-sm text-text">
+        <div className="bg-[#F2F6FA] border-l-4 border-[#1172BD] p-4 rounded-r-[8px] text-left my-5 space-y-1.5 text-[14px] text-[#172435]">
           <p><strong>Patient Name:</strong> {successData.patientName}</p>
           <p><strong>Phone:</strong> {successData.phone}</p>
           <p><strong>Preferred Date:</strong> {successData.preferredDate}</p>
-          <p><strong>Status:</strong> <span className="text-amber-600 font-semibold">{successData.status}</span></p>
+          <p><strong>Status:</strong> <span className="text-amber-700 font-semibold">{successData.status} (Pending Clinic Confirmation)</span></p>
         </div>
 
-        <p className="text-sm text-text-light mb-6 leading-relaxed">
-          Your appointment request has been submitted. The clinic staff will contact you shortly to confirm exact time availability.
+        <p className="text-[14px] text-[#526174] mb-6 leading-relaxed">
+          Your appointment request has been submitted. Our clinic desk will contact you to confirm consultation availability.
         </p>
 
         <div className="flex flex-col sm:flex-row gap-3 justify-center">
           <button
+            type="button"
             onClick={() => setSuccessData(null)}
-            className="bg-bg-soft hover:bg-slate-200 text-text font-bold text-sm px-6 py-3 rounded-xl transition-all border border-border"
+            className="bg-[#F2F6FA] hover:bg-[#E5F2FC] text-[#172435] font-semibold text-[14px] px-6 py-3 rounded-[8px] border border-[#DCE5EE] transition-colors"
           >
             Submit Another Request
           </button>
 
           <a
             href={`tel:${clinicData.rawPhone}`}
-            className="bg-gradient-to-r from-primary to-primary-dark hover:from-primary-dark hover:to-primary text-white font-bold text-sm px-6 py-3 rounded-xl shadow-blue-btn transition-all inline-flex items-center justify-center gap-2"
+            className="bg-[#1172BD] hover:bg-[#0C4C85] text-white font-semibold text-[14px] px-6 py-3 rounded-[8px] transition-colors inline-flex items-center justify-center gap-2"
           >
             <Phone className="w-4 h-4" />
             <span>Call Clinic Now</span>
@@ -105,75 +137,75 @@ export const AppointmentForm = ({ prefilledData = null }) => {
   }
 
   return (
-    <div className="bg-white rounded-2xl md:rounded-3xl p-6 md:p-8 shadow-hospital border border-border">
+    <div className="bg-white rounded-[12px] p-6 md:p-8 shadow-hospital border border-[#DCE5EE]">
       <div className="mb-6">
-        <h3 className="text-2xl font-heading font-extrabold text-text">
-          Book an Appointment Consultation
-        </h3>
-        <p className="text-sm text-text-light mt-1">
-          Complete the form below to request your preferred consultation date at Gautam ENT Clinic in Kota.
+        <h2 className="text-subheading text-[#172435]">
+          Request an Appointment
+        </h2>
+        <p className="text-[14px] text-[#526174] mt-1">
+          Clinic Consultation Hours: {clinicData.openingHoursNotice}. Fill in your details below.
         </p>
       </div>
 
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
-        
         {/* Patient Name */}
         <div>
-          <label className="block text-xs font-bold text-text uppercase mb-1">
-            Full Patient Name <span className="text-primary">*</span>
+          <label htmlFor="appt-name" className="block text-[12px] font-semibold text-[#172435] uppercase mb-1">
+            Patient Name <span className="text-[#ED1421]">*</span>
           </label>
           <input
+            id="appt-name"
             type="text"
             placeholder="e.g. Rajesh Sharma"
             {...register('patientName', {
               required: 'Patient name is required',
               minLength: { value: 2, message: 'Name must be at least 2 characters' },
             })}
-            className={`w-full text-sm rounded-xl px-4 py-3 border ${
-              errors.patientName ? 'border-red-500 bg-red-50/20' : 'border-border focus:border-primary focus:ring-1 focus:ring-primary'
-            } focus:outline-none transition-colors`}
+            className={`w-full text-[14px] rounded-[8px] px-4 py-2.5 border ${
+              errors.patientName ? 'border-[#ED1421]' : 'border-[#DCE5EE] focus:border-[#1172BD]'
+            } focus:outline-none`}
           />
           {errors.patientName && (
-            <p className="text-xs text-red-500 mt-1 flex items-center gap-1">
-              <AlertCircle className="w-3 h-3" /> {errors.patientName.message}
+            <p className="text-[12px] text-[#ED1421] mt-1 flex items-center gap-1">
+              <AlertCircle className="w-3.5 h-3.5" /> {errors.patientName.message}
             </p>
           )}
         </div>
 
-        {/* Phone & Email Row */}
+        {/* Mobile Number & Email */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          {/* Phone */}
           <div>
-            <label className="block text-xs font-bold text-text uppercase mb-1">
-              Phone Number <span className="text-primary">*</span>
+            <label htmlFor="appt-phone" className="block text-[12px] font-semibold text-[#172435] uppercase mb-1">
+              Mobile Number <span className="text-[#ED1421]">*</span>
             </label>
             <input
+              id="appt-phone"
               type="tel"
               placeholder="10-digit mobile number"
               {...register('phone', {
-                required: 'Phone number is required',
+                required: 'Mobile number is required',
                 pattern: {
-                  value: /^(\+91[\-\s]?)?[6789]\d{9}$/,
-                  message: 'Enter a valid 10-digit Indian phone number',
+                  value: /^(\+91[-\s]?)?[6789]\d{9}$/,
+                  message: 'Enter a valid 10-digit Indian mobile number',
                 },
               })}
-              className={`w-full text-sm rounded-xl px-4 py-3 border ${
-                errors.phone ? 'border-red-500 bg-red-50/20' : 'border-border focus:border-primary focus:ring-1 focus:ring-primary'
-              } focus:outline-none transition-colors`}
+              className={`w-full text-[14px] rounded-[8px] px-4 py-2.5 border ${
+                errors.phone ? 'border-[#ED1421]' : 'border-[#DCE5EE] focus:border-[#1172BD]'
+              } focus:outline-none`}
             />
             {errors.phone && (
-              <p className="text-xs text-red-500 mt-1 flex items-center gap-1">
-                <AlertCircle className="w-3 h-3" /> {errors.phone.message}
+              <p className="text-[12px] text-[#ED1421] mt-1 flex items-center gap-1">
+                <AlertCircle className="w-3.5 h-3.5" /> {errors.phone.message}
               </p>
             )}
           </div>
 
-          {/* Email */}
           <div>
-            <label className="block text-xs font-bold text-text uppercase mb-1">
-              Email Address <span className="text-text-light font-normal">(Optional)</span>
+            <label htmlFor="appt-email" className="block text-[12px] font-semibold text-[#172435] uppercase mb-1">
+              Email <span className="text-[#526174] font-normal">(Optional)</span>
             </label>
             <input
+              id="appt-email"
               type="email"
               placeholder="name@example.com"
               {...register('email', {
@@ -182,177 +214,151 @@ export const AppointmentForm = ({ prefilledData = null }) => {
                   message: 'Enter a valid email address',
                 },
               })}
-              className="w-full text-sm rounded-xl px-4 py-3 border border-border focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none transition-colors"
+              className="w-full text-[14px] rounded-[8px] px-4 py-2.5 border border-[#DCE5EE] focus:border-[#1172BD] focus:outline-none"
             />
-            {errors.email && (
-              <p className="text-xs text-red-500 mt-1 flex items-center gap-1">
-                <AlertCircle className="w-3 h-3" /> {errors.email.message}
-              </p>
-            )}
           </div>
         </div>
 
-        {/* Patient Type & Age */}
+        {/* Select Department & Patient Type */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label className="block text-xs font-bold text-text uppercase mb-1">
+            <label htmlFor="appt-dept" className="block text-[12px] font-semibold text-[#172435] uppercase mb-1">
+              Select Department <span className="text-[#ED1421]">*</span>
+            </label>
+            <select
+              id="appt-dept"
+              {...register('department', { required: 'Please select a department' })}
+              className="w-full text-[14px] rounded-[8px] px-3.5 py-2.5 border border-[#DCE5EE] focus:border-[#1172BD] focus:outline-none bg-white"
+            >
+              {departments.map((dept) => (
+                <option key={dept} value={dept}>
+                  {dept}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div>
+            <label htmlFor="appt-type" className="block text-[12px] font-semibold text-[#172435] uppercase mb-1">
               Patient Type
             </label>
             <select
+              id="appt-type"
               {...register('patientType')}
-              className="w-full text-sm rounded-xl px-4 py-3 border border-border focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none bg-white cursor-pointer"
+              className="w-full text-[14px] rounded-[8px] px-3.5 py-2.5 border border-[#DCE5EE] focus:border-[#1172BD] focus:outline-none bg-white"
             >
               <option value="Adult">Adult Patient</option>
               <option value="Child">Child Patient (Pediatric)</option>
             </select>
           </div>
-
-          <div>
-            <label className="block text-xs font-bold text-text uppercase mb-1">
-              Age <span className="text-text-light font-normal">(Optional)</span>
-            </label>
-            <input
-              type="number"
-              min="0"
-              max="120"
-              placeholder="e.g. 35"
-              {...register('age')}
-              className="w-full text-sm rounded-xl px-4 py-3 border border-border focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none transition-colors"
-            />
-          </div>
         </div>
 
-        {/* ENT Concern Selection */}
-        <div>
-          <label className="block text-xs font-bold text-text uppercase mb-1">
-            Primary ENT Concern <span className="text-primary">*</span>
-          </label>
-          <select
-            {...register('concern', { required: 'Please select your ENT concern' })}
-            className={`w-full text-sm rounded-xl px-4 py-3 border ${
-              errors.concern ? 'border-red-500 bg-red-50/20' : 'border-border focus:border-primary focus:ring-1 focus:ring-primary'
-            } focus:outline-none bg-white cursor-pointer`}
-          >
-            {SERVICES_LIST.map((service) => (
-              <option key={service.id} value={service.title}>
-                {service.title} ({service.category} Care)
-              </option>
-            ))}
-          </select>
-          {errors.concern && (
-            <p className="text-xs text-red-500 mt-1 flex items-center gap-1">
-              <AlertCircle className="w-3 h-3" /> {errors.concern.message}
-            </p>
-          )}
-        </div>
-
-        {/* Preferred Date & Time */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        {/* Preferred Date & Consultation Time */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label className="block text-xs font-bold text-text uppercase mb-1">
-              Preferred Date <span className="text-primary">*</span>
+            <label htmlFor="appt-date" className="block text-[12px] font-semibold text-[#172435] uppercase mb-1">
+              Preferred Date <span className="text-[#ED1421]">*</span>
             </label>
             <input
+              id="appt-date"
               type="date"
               min={todayStr}
               {...register('preferredDate', { required: 'Preferred date is required' })}
-              className={`w-full text-sm rounded-xl px-4 py-3 border ${
-                errors.preferredDate ? 'border-red-500 bg-red-50/20' : 'border-border focus:border-primary focus:ring-1 focus:ring-primary'
-              } focus:outline-none transition-colors`}
+              className={`w-full text-[14px] rounded-[8px] px-4 py-2.5 border ${
+                errors.preferredDate ? 'border-[#ED1421]' : 'border-[#DCE5EE] focus:border-[#1172BD]'
+              } focus:outline-none`}
             />
             {errors.preferredDate && (
-              <p className="text-xs text-red-500 mt-1 flex items-center gap-1">
-                <AlertCircle className="w-3 h-3" /> {errors.preferredDate.message}
+              <p className="text-[12px] text-[#ED1421] mt-1 flex items-center gap-1">
+                <AlertCircle className="w-3.5 h-3.5" /> {errors.preferredDate.message}
               </p>
             )}
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-text uppercase mb-1">
-              Preferred Time Slot
+            <label htmlFor="appt-time" className="block text-[12px] font-semibold text-[#172435] uppercase mb-1">
+              Preferred Consultation Time
             </label>
             <select
+              id="appt-time"
               {...register('preferredTime')}
-              className="w-full text-sm rounded-xl px-4 py-3 border border-border focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none bg-white cursor-pointer"
+              className="w-full text-[14px] rounded-[8px] px-3.5 py-2.5 border border-[#DCE5EE] focus:border-[#1172BD] focus:outline-none bg-white"
             >
               <option value="Evening (5:00 PM - 6:00 PM)">Evening (5:00 PM - 6:00 PM)</option>
               <option value="Evening (6:00 PM - 7:00 PM)">Evening (6:00 PM - 7:00 PM)</option>
               <option value="Evening (7:00 PM - 8:00 PM)">Evening (7:00 PM - 8:00 PM)</option>
             </select>
           </div>
-
-          <div>
-            <label className="block text-xs font-bold text-text uppercase mb-1">
-              Visit Type
-            </label>
-            <select
-              {...register('visitType')}
-              className="w-full text-sm rounded-xl px-4 py-3 border border-border focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none bg-white cursor-pointer"
-            >
-              <option value="First Visit">First Consultation</option>
-              <option value="Follow-up">Follow-up Visit</option>
-            </select>
-          </div>
         </div>
 
-        {/* Short Message */}
+        {/* Optional Message */}
         <div>
-          <label className="block text-xs font-bold text-text uppercase mb-1">
-            Short Description of Symptoms <span className="text-text-light font-normal">(Optional)</span>
+          <label htmlFor="appt-msg" className="block text-[12px] font-semibold text-[#172435] uppercase mb-1">
+            Optional Message
           </label>
           <textarea
+            id="appt-msg"
             rows="3"
-            placeholder="Briefly describe your symptoms or ear, nose, or throat concern..."
+            placeholder="Briefly describe your symptoms or question..."
             {...register('message')}
-            className="w-full text-sm rounded-xl px-4 py-3 border border-border focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none transition-colors resize-none"
-          ></textarea>
+            className="w-full text-[14px] rounded-[8px] px-4 py-2.5 border border-[#DCE5EE] focus:border-[#1172BD] focus:outline-none resize-none"
+          />
         </div>
 
         {/* Consent Checkbox */}
-        <div className="pt-2">
-          <label className="flex items-start gap-3 cursor-pointer">
+        <div>
+          <label className="flex items-start gap-2.5 cursor-pointer">
             <input
               type="checkbox"
               {...register('consent', {
-                required: 'You must consent to be contacted regarding your request',
+                required: 'Please accept the privacy notice to submit',
               })}
-              className="mt-1 w-4 h-4 rounded text-primary focus:ring-primary border-border"
+              className="mt-1 w-4 h-4 rounded text-[#1172BD] focus:ring-[#1172BD] border-[#DCE5EE]"
             />
-            <span className="text-xs text-text-light leading-relaxed">
-              I consent to Gautam ENT Clinic contacting me via phone or SMS regarding this appointment enquiry. My details are handled in accordance with the clinic's privacy policy.
+            <span className="text-[12px] text-[#526174] leading-relaxed">
+              I consent to Gautam ENT Clinic contacting me regarding this appointment request in accordance with the clinic’s privacy policy.
             </span>
           </label>
           {errors.consent && (
-            <p className="text-xs text-red-500 mt-1 flex items-center gap-1">
-              <AlertCircle className="w-3 h-3" /> {errors.consent.message}
+            <p className="text-[12px] text-[#ED1421] mt-1 flex items-center gap-1">
+              <AlertCircle className="w-3.5 h-3.5" /> {errors.consent.message}
             </p>
           )}
         </div>
 
-        {/* Submit CTA Button (Kridha Blue Button Style) */}
-        <div className="pt-4">
+        {/* Action Buttons */}
+        <div className="pt-2 grid grid-cols-1 sm:grid-cols-2 gap-3">
           <button
             type="submit"
             disabled={loading}
-            className="w-full bg-gradient-to-r from-primary to-primary-dark hover:from-primary-dark hover:to-primary disabled:opacity-50 text-white font-bold text-base py-4 rounded-xl shadow-blue-btn hover:shadow-lg transition-all flex items-center justify-center gap-2"
+            className="w-full bg-[#ED1421] hover:bg-[#C90E19] disabled:opacity-50 text-white font-semibold text-[14px] py-3.5 rounded-[8px] shadow-red-btn transition-colors flex items-center justify-center gap-2"
           >
             {loading ? (
               <>
-                <Loader2 className="w-5 h-5 animate-spin" />
-                <span>Submitting Request...</span>
+                <Loader2 className="w-4 h-4 animate-spin" />
+                <span>Submitting...</span>
               </>
             ) : (
               <>
-                <Calendar className="w-5 h-5" />
-                <span>Submit Appointment Request</span>
+                <Calendar className="w-4 h-4" />
+                <span>Request Appointment</span>
               </>
             )}
           </button>
+
+          <button
+            type="button"
+            onClick={handleWhatsAppRequest}
+            className="w-full bg-[#25D366] hover:bg-[#20bd5a] text-white font-semibold text-[14px] py-3.5 rounded-[8px] transition-colors flex items-center justify-center gap-2"
+          >
+            <MessageCircle className="w-4 h-4" />
+            <span>Request via WhatsApp</span>
+          </button>
         </div>
 
-        <p className="text-xs text-center text-text-light pt-2 flex items-center justify-center gap-1">
-          <ShieldCheck className="w-3.5 h-3.5 text-secondary" />
-          Your patient privacy is strictly respected. Request subject to clinic slot confirmation.
+        <p className="text-[12px] text-center text-[#526174] pt-1 flex items-center justify-center gap-1.5">
+          <ShieldCheck className="w-4 h-4 text-[#1172BD]" />
+          Appointment is confirmed only after our clinic desk responds.
         </p>
       </form>
     </div>

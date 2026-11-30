@@ -1,88 +1,88 @@
 import React from 'react';
-import { Phone, MessageCircle, ShieldCheck, Stethoscope, Clock, MapPin, Award } from 'lucide-react';
 import { SEOHead } from '../utils/seo';
 import { Breadcrumb } from '../components/Breadcrumb';
 import { SectionHeading } from '../components/SectionHeading';
 import { DoctorCard } from '../components/DoctorCard';
 import { doctorsData } from '../data/doctors';
-import { clinicData, getWhatsAppUrl } from '../data/clinic';
 
 export const Doctors = () => {
   const doctor = doctorsData[0];
 
+  const protocolSteps = [
+    {
+      num: '01',
+      title: 'Detailed History Taking',
+      desc: 'Listening to symptom onset, progression, prior treatments, and patient concerns in detail.',
+    },
+    {
+      num: '02',
+      title: 'Otoscopic & Clinical Inspection',
+      desc: 'Direct examination using sanitized instruments for accurate ear canal, tympanic membrane, and throat assessment.',
+    },
+    {
+      num: '03',
+      title: 'Clear Patient Guidance',
+      desc: 'Providing plain-language advice regarding condition severity, diagnostic testing, and health management.',
+    },
+  ];
+
   return (
     <>
       <SEOHead
-        title="Best ENT Specialist in Kota | Dr. Pragyanand Gautam (M.S. ENT)"
-        description="Consult Dr. Pragyanand Gautam (MBBS, M.S. ENT), recognized as the best ENT specialist and doctor in Kota with 12+ years of surgical experience. Book an appointment today."
-        keywords="best ent specialist in kota, best ent doctor in kota, best ent dr near me, best ent dentist in kota, dr pragyanand gautam, ent clinic kota"
+        title="Dr. Pragyanand Gautam (MBBS, M.S. ENT) | ENT Specialist in Kota"
+        description="Consult Dr. Pragyanand Gautam (MBBS, M.S. ENT), ENT Specialist in Kota with 12+ years of clinical experience at Gautam ENT Clinic, Shrinathpuram-A."
+        keywords="Dr Pragyanand Gautam, ENT Specialist in Kota, ENT Doctor in Kota, Ear Nose Throat Doctor Kota"
         canonical="https://gautamentclinic.com/doctors"
         breadcrumbs={[
           { name: 'Home', url: 'https://gautamentclinic.com/' },
-          { name: 'Doctors', url: 'https://gautamentclinic.com/doctors' },
+          { name: 'Doctor', url: 'https://gautamentclinic.com/doctors' },
         ]}
       />
 
-      <div className="space-y-16 pb-16 bg-bg-soft min-h-screen text-text">
-        {/* Doctors Hero with Kridha Gradient */}
-        <section className="bg-gradient-to-br from-[#0b2447] via-[#1578c9] to-[#0b5ea8] text-white py-14 md:py-20 relative overflow-hidden">
-          <div className="absolute inset-0 pointer-events-none opacity-25">
-            <div className="absolute top-0 right-1/4 w-80 h-80 bg-secondary rounded-full filter blur-[120px]" />
-            <div className="absolute bottom-0 left-10 w-72 h-72 bg-white rounded-full filter blur-[120px] opacity-15" />
-          </div>
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-            <Breadcrumb current="Doctors" />
-            <h1 className="text-3xl sm:text-4xl md:text-5xl font-heading font-extrabold text-white tracking-tight mt-3">
-              Best ENT Specialist Doctor in Kota
+      <div className="bg-[#F2F6FA] min-h-screen text-[#172435]">
+        {/* Clean Medical Breadcrumb Banner */}
+        <section className="bg-[#E5F2FC] border-b border-[#DCE5EE] py-10 md:py-14">
+          <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 space-y-3">
+            <Breadcrumb current="Doctor Profile" />
+            <h1 className="text-section-title text-[#172435]">
+              Meet Your ENT Specialist
             </h1>
-            <p className="mt-3 text-base md:text-lg text-white/90 max-w-2xl font-normal leading-relaxed">
-              Dr. Pragyanand Gautam (MBBS, M.S. ENT) – 12+ years of dedicated clinical expertise providing advanced ear, nose, throat, and oral care in Kota.
+            <p className="text-[15px] sm:text-[17px] text-[#526174] max-w-2xl leading-relaxed">
+              Dr. Pragyanand Gautam (MBBS, M.S. ENT) — 12+ years of dedicated clinical expertise providing ear, nose, and throat care in Kota.
             </p>
           </div>
         </section>
 
         {/* Doctor Card */}
-        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <DoctorCard doctor={doctor} />
+        <section className="section-pad">
+          <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8">
+            <DoctorCard doctor={doctor} />
+          </div>
         </section>
 
-        {/* Consultation Process & Standards */}
-        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <SectionHeading
-            badge="Clinical Standards"
-            title="Our Consultation Protocol"
-            subtitle="What patients can expect during a clinical examination at Gautam ENT Clinic."
-          />
+        {/* Consultation Protocol */}
+        <section className="bg-white section-pad border-t border-[#DCE5EE]">
+          <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8">
+            <SectionHeading
+              badge="Clinical Standards"
+              title="Our Consultation Protocol"
+              subtitle="What patients can expect during a clinical examination at Gautam ENT Clinic."
+              centered
+            />
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            <div className="bg-white rounded-2xl p-6 shadow-hospital border border-border hover:border-primary/50 hover:shadow-hospital-lg transition-all space-y-3">
-              <div className="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center font-bold text-sm border border-primary/20">
-                01
-              </div>
-              <h3 className="text-lg font-heading font-bold text-text">Detailed History Taking</h3>
-              <p className="text-sm text-text-muted leading-relaxed">
-                Listening to symptom onset, progression, prior treatments, and patient concerns in detail.
-              </p>
-            </div>
-
-            <div className="bg-white rounded-2xl p-6 shadow-hospital border border-border hover:border-primary/50 hover:shadow-hospital-lg transition-all space-y-3">
-              <div className="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center font-bold text-sm border border-primary/20">
-                02
-              </div>
-              <h3 className="text-lg font-heading font-bold text-text">Otoscopic &amp; Clinical Inspection</h3>
-              <p className="text-sm text-text-muted leading-relaxed">
-                Direct examination using sanitized instruments for accurate ear canal, tympanic membrane, and throat assessment.
-              </p>
-            </div>
-
-            <div className="bg-white rounded-2xl p-6 shadow-hospital border border-border hover:border-primary/50 hover:shadow-hospital-lg transition-all space-y-3">
-              <div className="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center font-bold text-sm border border-primary/20">
-                03
-              </div>
-              <h3 className="text-lg font-heading font-bold text-text">Clear Patient Guidance</h3>
-              <p className="text-sm text-text-muted leading-relaxed">
-                Providing plain-language advice regarding condition severity, diagnostic testing, and health management.
-              </p>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              {protocolSteps.map((step) => (
+                <div
+                  key={step.num}
+                  className="bg-[#F2F6FA] rounded-[10px] p-6 border border-[#DCE5EE] space-y-3"
+                >
+                  <div className="w-10 h-10 rounded-[8px] bg-[#E5F2FC] text-[#1172BD] flex items-center justify-center font-bold text-[14px]">
+                    {step.num}
+                  </div>
+                  <h3 className="text-[18px] font-semibold text-[#172435]">{step.title}</h3>
+                  <p className="text-[14px] text-[#526174] leading-relaxed">{step.desc}</p>
+                </div>
+              ))}
             </div>
           </div>
         </section>

@@ -2,120 +2,109 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --color-primary: #1172BD;
+  --color-topbar: #105C9F;
+  --color-primary-dark: #0C4C85;
+  --color-red: #ED1421;
+  --color-red-hover: #C90E19;
+  --color-white: #FFFFFF;
+  --color-bg-light: #F2F6FA;
+  --color-bg-light-blue: #E5F2FC;
+  --color-text-primary: #172435;
+  --color-text-secondary: #526174;
+  --color-border: #DCE5EE;
+  --color-whatsapp: #25D366;
+  --color-footer-navy: #0C192B;
+}
+
 @layer base {
   html {
     scroll-behavior: smooth;
-    font-family: 'Plus Jakarta Sans', 'Manrope', sans-serif;
-    color: #1f2937;
-    background-color: #f5f8fc;
+    font-family: 'Poppins', system-ui, -apple-system, sans-serif;
+    color: var(--color-text-primary);
+    background-color: var(--color-bg-light);
+    font-size: 16px;
   }
-  
+
+  body {
+    overflow-x: hidden;
+    line-height: 1.6;
+  }
+
   h1, h2, h3, h4, h5, h6 {
-    font-family: 'Plus Jakarta Sans', sans-serif;
-    color: #1f2937;
-    letter-spacing: -0.02em;
+    font-family: 'Poppins', system-ui, -apple-system, sans-serif;
+    color: var(--color-text-primary);
+    letter-spacing: -0.015em;
   }
-  
+
   :focus-visible {
-    outline: 2px solid #1578c9;
-    outline-offset: 3px;
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
   }
 
   ::selection {
-    background-color: #1578c9;
-    color: #ffffff;
+    background-color: var(--color-primary);
+    color: var(--color-white);
   }
 }
 
-/* Kridha Hospital Glass & Card Utilities */
-.glass-panel {
-  background: rgba(255, 255, 255, 0.95);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(217, 227, 238, 0.8);
+/* Responsive Typography Scale using CSS clamp */
+.text-hero-title {
+  font-size: clamp(2rem, 4.2vw, 3.75rem); /* 32px -> 60px */
+  line-height: 1.12;
+  font-weight: 800;
 }
 
-.glass-blue {
-  background: rgba(21, 120, 201, 0.92);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.2);
+.text-section-title {
+  font-size: clamp(1.75rem, 2.8vw, 2.5rem); /* 28px -> 40px */
+  line-height: 1.2;
+  font-weight: 700;
 }
 
-.glass-dark {
-  background: rgba(11, 36, 71, 0.85);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+.text-subheading {
+  font-size: clamp(1.25rem, 1.8vw, 1.5rem); /* 20px -> 24px */
+  line-height: 1.35;
+  font-weight: 600;
 }
 
-/* Keyframe Animations */
-@keyframes ring {
-  0%, 100% { transform: rotate(0deg); }
-  10%, 30%, 50%, 70% { transform: rotate(12deg); }
-  20%, 40%, 60% { transform: rotate(-12deg); }
-  80% { transform: rotate(0deg); }
+/* Clean Healthcare Section Padding */
+.section-pad {
+  padding-top: 32px;
+  padding-bottom: 32px;
 }
 
-@keyframes slowPulse {
-  0%, 100% { transform: scale(1); opacity: 1; }
-  50% { transform: scale(1.05); opacity: 0.9; }
+@media (min-width: 768px) {
+  .section-pad {
+    padding-top: 52px;
+    padding-bottom: 52px;
+  }
 }
 
-@keyframes rotateSlow {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
+@media (min-width: 1024px) {
+  .section-pad {
+    padding-top: 76px;
+    padding-bottom: 76px;
+  }
 }
 
-.animate-ring {
-  animation: ring 5s infinite ease-in-out;
-}
-
-.animate-slow-pulse {
-  animation: slowPulse 4s infinite ease-in-out;
-}
-
-.animate-rotate-slow {
-  animation: rotateSlow 20s linear infinite;
-}
-
-/* Kridha Medical Blue Scrollbar */
+/* Scrollbar */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
 }
 ::-webkit-scrollbar-track {
-  background: #f5f8fc;
+  background: #F2F6FA;
 }
 ::-webkit-scrollbar-thumb {
-  background: #1578c9;
+  background: #1172BD;
   border-radius: 4px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #0b5ea8;
+  background: #0C4C85;
 }
 
-/* Swiper Custom Pagination Bullets */
-.hero-bullet {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.45);
-  cursor: pointer;
-  transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
-  display: inline-block;
-  margin: 0 4px;
-}
-.hero-bullet:hover {
-  background: rgba(255, 255, 255, 0.85);
-}
-.hero-bullet-active {
-  width: 24px !important;
-  border-radius: 4px !important;
-  background: #1578c9 !important;
-}
-
-/* Accessibility: Reduced Motion Overrides */
+/* Accessibility: Reduced Motion */
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after {
     animation-duration: 0.01ms !important;

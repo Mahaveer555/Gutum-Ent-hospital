@@ -1,213 +1,458 @@
-import React, { useState, useEffect } from 'react';
-import { NavLink, Link, useLocation } from 'react-router-dom';
-import { Menu, X, Calendar, Phone, ChevronRight } from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';
+import React, { useState, useEffect, useRef } from 'react';
+import { Link, useLocation } from 'react-router-dom';
+import {
+  Home,
+  Building2,
+  Stethoscope,
+  Layers,
+  HeartPulse,
+  Image as ImageIcon,
+  PhoneCall,
+  Calendar,
+  ChevronDown,
+  Menu,
+  X,
+  Phone,
+  MessageCircle,
+  Clock,
+  MapPin,
+} from 'lucide-react';
 import { clinicData, getWhatsAppUrl } from '../data/clinic';
+import { servicesData } from '../data/services';
 
 export const Navbar = () => {
-  const [scrolled, setScrolled] = useState(false);
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [openDropdown, setOpenDropdown] = useState(null); // 'specialities' | 'services' | null
+  const [mobileAccordion, setMobileAccordion] = useState(null);
+  const [isScrolled, setIsScrolled] = useState(false);
   const location = useLocation();
+  const navRef = useRef(null);
 
   useEffect(() => {
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 20);
-    };
-    window.addEventListener('scroll', handleScroll);
+    const handleScroll = () => setIsScrolled(window.scrollY > 10);
+    window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
+  // Close menus on route change
   useEffect(() => {
-    setMobileMenuOpen(false);
-  }, [location]);
+    setIsMobileMenuOpen(false);
+    setOpenDropdown(null);
+    setMobileAccordion(null);
+  }, [location.pathname, location.search]);
 
-  const navLinks = [
-    { name: 'Home', path: '/' },
-    { name: 'About', path: '/about' },
-    { name: 'Services', path: '/services' },
-    { name: 'Doctor', path: '/doctors' },
-    { name: 'Gallery', path: '/gallery' },
-    { name: 'Contact', path: '/contact' },
+  // Close dropdown on outside click or Escape key
+  useEffect(() => {
+    const handleClickOutside = (e) => {
+      if (navRef.current && !navRef.current.contains(e.target)) {
+        setOpenDropdown(null);
+      }
+    };
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        setOpenDropdown(null);
+        setIsMobileMenuOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, []);
+
+  const specialitiesLinks = [
+    { name: 'Ear Care & Audiometry', path: '/services?category=Ear', desc: 'Infections, hearing loss, tinnitus & ear wax' },
+    { name: 'Nose & Sinus Care', path: '/services?category=Nose', desc: 'Sinusitis, nasal allergies & septum care' },
+    { name: 'Throat & Voice Care', path: '/services?category=Throat', desc: 'Tonsillitis, hoarseness & snoring evaluation' },
+    { name: 'Pediatric & General ENT', path: '/services?category=Other', desc: 'Child-friendly ENT checkups & evaluations' },
   ];
+
+  const featuredServices = servicesData.slice(0, 6);
+
+  const isActive = (path) => {
+    if (path === '/') return location.pathname === '/';
+    return location.pathname.startsWith(path);
+  };
 
   return (
     <header
-      className={`sticky top-0 z-40 bg-white/95 backdrop-blur-md transition-all duration-300 ${
-        scrolled
-          ? 'shadow-md py-2.5 border-b border-border'
-          : 'py-3.5 border-b border-border'
+      ref={navRef}
+      className={`sticky top-0 z-40 w-full bg-white transition-shadow duration-200 border-b border-[#DCE5EE] ${
+        isScrolled ? 'shadow-hospital' : ''
       }`}
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between">
-          
-          {/* Clinic Brand Logo & Title */}
-          <Link to="/" className="flex items-center gap-3 group focus:outline-none">
-            <div className="w-11 h-11 md:w-12 md:h-12 rounded-xl bg-white border border-border p-1 flex items-center justify-center shadow-sm group-hover:shadow-md group-hover:border-primary/40 transition-all overflow-hidden flex-shrink-0">
-              <img
-                src="/logo.png"
-                alt="Gautam ENT Clinic Logo"
-                className="w-full h-full object-contain"
-              />
-            </div>
-            <div>
-              <span className="font-heading font-extrabold text-base md:text-lg text-text tracking-tight block leading-tight">
-                Gautam <span className="text-primary">Ear Nose Throat</span>
-              </span>
-              <span className="text-[11px] text-text-light font-semibold block tracking-wider uppercase">
-                Specialized Clinic • Kota
-              </span>
-            </div>
+      <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 h-[76px] lg:h-[84px] flex items-center justify-between gap-3">
+        {/* Left: Original Logo + Clinic Name & Subtitle */}
+        <Link to="/" className="flex items-center gap-3 flex-shrink-0 group focus:outline-none">
+          <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-[10px] overflow-hidden border border-[#DCE5EE] bg-white flex items-center justify-center p-1 flex-shrink-0">
+            <img
+              src="/logo.png"
+              alt="Gautam ENT Clinic Logo"
+              className="w-full h-full object-contain"
+              width="48"
+              height="48"
+            />
+          </div>
+          <div className="leading-tight">
+            <span className="block font-bold text-[16px] sm:text-[18px] text-[#172435] group-hover:text-[#1172BD] transition-colors">
+              Gautam ENT Clinic
+            </span>
+            <span className="block text-[11px] sm:text-[12px] font-medium text-[#526174]">
+              Ear, Nose &amp; Throat Specialist • Kota
+            </span>
+          </div>
+        </Link>
+
+        {/* Center: Desktop Navigation */}
+        <nav className="hidden xl:flex items-center gap-1" aria-label="Main Navigation">
+          <Link
+            to="/"
+            className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-[8px] text-[14px] font-medium transition-colors ${
+              isActive('/')
+                ? 'bg-[#E5F2FC] text-[#1172BD] font-semibold'
+                : 'text-[#172435] hover:bg-[#E5F2FC] hover:text-[#1172BD]'
+            }`}
+          >
+            <Home className="w-4 h-4" aria-hidden="true" />
+            <span>Home</span>
           </Link>
 
-          {/* Desktop Navigation Links (Kridha Hospital Navigation Style) */}
-          <nav className="hidden lg:flex items-center gap-1 xl:gap-1.5">
-            {navLinks.map((link) => (
-              <NavLink
-                key={link.path}
-                to={link.path}
-                className={({ isActive }) =>
-                  `px-3.5 py-2 rounded-lg text-[14px] font-semibold transition-all duration-200 ${
-                    isActive
-                      ? 'text-primary bg-primary/10 font-bold'
-                      : 'text-text hover:text-primary hover:bg-primary/5'
-                  }`
-                }
-              >
-                {link.name}
-              </NavLink>
-            ))}
-          </nav>
+          <Link
+            to="/about"
+            className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-[8px] text-[14px] font-medium transition-colors ${
+              isActive('/about')
+                ? 'bg-[#E5F2FC] text-[#1172BD] font-semibold'
+                : 'text-[#172435] hover:bg-[#E5F2FC] hover:text-[#1172BD]'
+            }`}
+          >
+            <Building2 className="w-4 h-4" aria-hidden="true" />
+            <span>About</span>
+          </Link>
 
-          {/* Right Action: Book Appointment CTA */}
-          <div className="hidden lg:flex items-center gap-3">
-            <a
-              href={`tel:${clinicData.rawPhone}`}
-              className="text-xs font-bold text-text hover:text-primary flex items-center gap-1.5 px-3 py-2 rounded-lg border border-border hover:border-primary/40 transition-all"
-            >
-              <Phone className="w-3.5 h-3.5 text-primary" />
-              <span>Call Clinic</span>
-            </a>
+          <Link
+            to="/doctors"
+            className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-[8px] text-[14px] font-medium transition-colors ${
+              isActive('/doctors')
+                ? 'bg-[#E5F2FC] text-[#1172BD] font-semibold'
+                : 'text-[#172435] hover:bg-[#E5F2FC] hover:text-[#1172BD]'
+            }`}
+          >
+            <Stethoscope className="w-4 h-4" aria-hidden="true" />
+            <span>Doctor</span>
+          </Link>
 
-            <a
-              href={getWhatsAppUrl("Hello Gautam Ear Nose Throat Clinic, I would like to book an appointment.")}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 bg-gradient-to-r from-primary to-primary-dark hover:from-primary-dark hover:to-primary text-white font-bold text-sm px-5 py-2.5 rounded-xl shadow-blue-btn hover:shadow-lg transition-all transform hover:-translate-y-0.5"
-            >
-              <Calendar className="w-4 h-4" />
-              <span>Book Appointment</span>
-            </a>
-          </div>
-
-          {/* Mobile Action/Hamburger Buttons */}
-          <div className="flex lg:hidden items-center gap-2">
-            <a
-              href={getWhatsAppUrl("Hello Gautam Ear Nose Throat Clinic, I would like to book an appointment.")}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="bg-primary hover:bg-primary-dark text-white px-3 py-2 rounded-lg text-xs font-bold flex items-center gap-1.5 shadow-sm transition-all"
-            >
-              <Calendar className="w-3.5 h-3.5" />
-              <span>Book</span>
-            </a>
-
+          {/* Specialities Dropdown */}
+          <div
+            className="relative"
+            onMouseEnter={() => setOpenDropdown('specialities')}
+            onMouseLeave={() => setOpenDropdown(null)}
+          >
             <button
-              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="p-2 rounded-lg text-text hover:bg-primary/10 hover:text-primary transition-colors focus:outline-none border border-border"
-              aria-label="Toggle Navigation Menu"
+              type="button"
+              aria-expanded={openDropdown === 'specialities'}
+              aria-haspopup="true"
+              onClick={() =>
+                setOpenDropdown(openDropdown === 'specialities' ? null : 'specialities')
+              }
+              className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-[8px] text-[14px] font-medium transition-colors ${
+                openDropdown === 'specialities'
+                  ? 'bg-[#E5F2FC] text-[#1172BD] font-semibold'
+                  : 'text-[#172435] hover:bg-[#E5F2FC] hover:text-[#1172BD]'
+              }`}
             >
-              {mobileMenuOpen ? <X className="w-6 h-6 text-primary" /> : <Menu className="w-6 h-6" />}
+              <Layers className="w-4 h-4" aria-hidden="true" />
+              <span>Specialities</span>
+              <ChevronDown
+                className={`w-3.5 h-3.5 transition-transform duration-200 ${
+                  openDropdown === 'specialities' ? 'rotate-180' : ''
+                }`}
+                aria-hidden="true"
+              />
             </button>
+
+            {openDropdown === 'specialities' && (
+              <div className="absolute left-0 top-full pt-2 w-72 z-50">
+                <div className="bg-white rounded-[12px] border border-[#DCE5EE] shadow-hospital-lg p-2 space-y-1">
+                  {specialitiesLinks.map((item) => (
+                    <Link
+                      key={item.name}
+                      to={item.path}
+                      className="block px-3.5 py-2.5 rounded-[8px] hover:bg-[#E5F2FC] transition-colors group"
+                    >
+                      <span className="block text-[14px] font-semibold text-[#172435] group-hover:text-[#1172BD]">
+                        {item.name}
+                      </span>
+                      <span className="block text-[12px] text-[#526174] mt-0.5">
+                        {item.desc}
+                      </span>
+                    </Link>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
+
+          {/* Services Dropdown */}
+          <div
+            className="relative"
+            onMouseEnter={() => setOpenDropdown('services')}
+            onMouseLeave={() => setOpenDropdown(null)}
+          >
+            <button
+              type="button"
+              aria-expanded={openDropdown === 'services'}
+              aria-haspopup="true"
+              onClick={() =>
+                setOpenDropdown(openDropdown === 'services' ? null : 'services')
+              }
+              className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-[8px] text-[14px] font-medium transition-colors ${
+                isActive('/services') || openDropdown === 'services'
+                  ? 'bg-[#E5F2FC] text-[#1172BD] font-semibold'
+                  : 'text-[#172435] hover:bg-[#E5F2FC] hover:text-[#1172BD]'
+              }`}
+            >
+              <HeartPulse className="w-4 h-4" aria-hidden="true" />
+              <span>Services</span>
+              <ChevronDown
+                className={`w-3.5 h-3.5 transition-transform duration-200 ${
+                  openDropdown === 'services' ? 'rotate-180' : ''
+                }`}
+                aria-hidden="true"
+              />
+            </button>
+
+            {openDropdown === 'services' && (
+              <div className="absolute left-0 top-full pt-2 w-72 z-50">
+                <div className="bg-white rounded-[12px] border border-[#DCE5EE] shadow-hospital-lg p-2 space-y-0.5">
+                  {featuredServices.map((srv) => (
+                    <Link
+                      key={srv.id}
+                      to={`/services/${srv.id}`}
+                      className="block px-3.5 py-2 rounded-[8px] text-[13px] font-medium text-[#172435] hover:bg-[#E5F2FC] hover:text-[#1172BD] transition-colors"
+                    >
+                      {srv.title}
+                    </Link>
+                  ))}
+                  <div className="pt-1.5 mt-1 border-t border-[#DCE5EE]">
+                    <Link
+                      to="/services"
+                      className="block px-3.5 py-2 rounded-[8px] text-[13px] font-semibold text-[#1172BD] hover:bg-[#E5F2FC] transition-colors"
+                    >
+                      View All ENT Treatments →
+                    </Link>
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+
+          <Link
+            to="/gallery"
+            className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-[8px] text-[14px] font-medium transition-colors ${
+              isActive('/gallery')
+                ? 'bg-[#E5F2FC] text-[#1172BD] font-semibold'
+                : 'text-[#172435] hover:bg-[#E5F2FC] hover:text-[#1172BD]'
+            }`}
+          >
+            <ImageIcon className="w-4 h-4" aria-hidden="true" />
+            <span>Gallery</span>
+          </Link>
+
+          <Link
+            to="/contact"
+            className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-[8px] text-[14px] font-medium transition-colors ${
+              isActive('/contact')
+                ? 'bg-[#E5F2FC] text-[#1172BD] font-semibold'
+                : 'text-[#172435] hover:bg-[#E5F2FC] hover:text-[#1172BD]'
+            }`}
+          >
+            <PhoneCall className="w-4 h-4" aria-hidden="true" />
+            <span>Contact</span>
+          </Link>
+        </nav>
+
+        {/* Right: Red Book Appointment CTA + Mobile Toggle */}
+        <div className="flex items-center gap-2.5">
+          <Link
+            to="/appointment"
+            className="hidden sm:inline-flex items-center gap-2 bg-[#ED1421] hover:bg-[#C90E19] text-white font-semibold text-[14px] px-4 lg:px-5 py-2.5 rounded-[8px] shadow-red-btn transition-colors whitespace-nowrap"
+          >
+            <Calendar className="w-4 h-4" aria-hidden="true" />
+            <span>Book Appointment</span>
+          </Link>
+
+          <button
+            type="button"
+            onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+            aria-label={isMobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+            aria-expanded={isMobileMenuOpen}
+            className="xl:hidden p-2.5 rounded-[8px] border border-[#DCE5EE] bg-[#F2F6FA] text-[#172435] hover:bg-[#E5F2FC] hover:text-[#1172BD] transition-colors"
+          >
+            {isMobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+          </button>
         </div>
       </div>
 
-      {/* Mobile Drawer Menu (Matching Kridha Hospital Slide-Out Drawer Style) */}
-      <AnimatePresence>
-        {mobileMenuOpen && (
-          <div className="lg:hidden fixed inset-0 z-50">
-            {/* Backdrop */}
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={() => setMobileMenuOpen(false)}
-              className="fixed inset-0 bg-black/50 backdrop-blur-sm"
-            />
-
-            {/* Slide-out drawer */}
-            <motion.div
-              initial={{ x: '100%' }}
-              animate={{ x: 0 }}
-              exit={{ x: '100%' }}
-              transition={{ type: 'spring', damping: 25, stiffness: 200 }}
-              className="absolute right-0 top-0 h-full w-[300px] max-w-[85vw] bg-white shadow-2xl flex flex-col p-6 z-50 overflow-y-auto"
+      {/* Mobile Navigation Drawer */}
+      {isMobileMenuOpen && (
+        <div className="xl:hidden bg-white border-t border-[#DCE5EE] max-h-[calc(100vh-120px)] overflow-y-auto shadow-hospital-lg">
+          <div className="px-4 py-4 space-y-1">
+            <Link
+              to="/"
+              className={`flex items-center gap-2.5 px-3.5 py-2.5 rounded-[8px] text-[14px] font-semibold ${
+                isActive('/') ? 'bg-[#E5F2FC] text-[#1172BD]' : 'text-[#172435] hover:bg-[#F2F6FA]'
+              }`}
             >
-              {/* Drawer Header */}
-              <div className="flex items-center justify-between pb-5 border-b border-border">
-                <div className="flex items-center gap-2.5">
-                  <div className="w-9 h-9 rounded-lg bg-primary/10 border border-primary/20 p-1 flex items-center justify-center">
-                    <img src="/logo.png" alt="Logo" className="w-full h-full object-contain" />
-                  </div>
-                  <div>
-                    <span className="font-heading font-extrabold text-sm text-text block">Gautam ENT</span>
-                    <span className="text-[10px] text-text-light font-medium uppercase">Clinic • Kota</span>
-                  </div>
+              <Home className="w-4 h-4" /> Home
+            </Link>
+            <Link
+              to="/about"
+              className={`flex items-center gap-2.5 px-3.5 py-2.5 rounded-[8px] text-[14px] font-semibold ${
+                isActive('/about') ? 'bg-[#E5F2FC] text-[#1172BD]' : 'text-[#172435] hover:bg-[#F2F6FA]'
+              }`}
+            >
+              <Building2 className="w-4 h-4" /> About Clinic
+            </Link>
+            <Link
+              to="/doctors"
+              className={`flex items-center gap-2.5 px-3.5 py-2.5 rounded-[8px] text-[14px] font-semibold ${
+                isActive('/doctors') ? 'bg-[#E5F2FC] text-[#1172BD]' : 'text-[#172435] hover:bg-[#F2F6FA]'
+              }`}
+            >
+              <Stethoscope className="w-4 h-4" /> ENT Doctor
+            </Link>
+
+            {/* Mobile Specialities Accordion */}
+            <div>
+              <button
+                type="button"
+                onClick={() =>
+                  setMobileAccordion(mobileAccordion === 'specialities' ? null : 'specialities')
+                }
+                className="w-full flex items-center justify-between px-3.5 py-2.5 rounded-[8px] text-[14px] font-semibold text-[#172435] hover:bg-[#F2F6FA]"
+              >
+                <span className="flex items-center gap-2.5">
+                  <Layers className="w-4 h-4" /> Specialities
+                </span>
+                <ChevronDown
+                  className={`w-4 h-4 transition-transform ${
+                    mobileAccordion === 'specialities' ? 'rotate-180' : ''
+                  }`}
+                />
+              </button>
+              {mobileAccordion === 'specialities' && (
+                <div className="pl-9 pr-2 py-1 space-y-1">
+                  {specialitiesLinks.map((item) => (
+                    <Link
+                      key={item.name}
+                      to={item.path}
+                      className="block py-2 text-[13px] font-medium text-[#526174] hover:text-[#1172BD]"
+                    >
+                      {item.name}
+                    </Link>
+                  ))}
                 </div>
-                <button
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="p-2 rounded-lg text-text-light hover:text-text hover:bg-slate-100"
-                  aria-label="Close menu"
-                >
-                  <X className="w-5 h-5" />
-                </button>
-              </div>
+              )}
+            </div>
 
-              {/* Navigation Links */}
-              <div className="py-6 flex flex-col gap-1.5 flex-1">
-                {navLinks.map((link) => (
-                  <NavLink
-                    key={link.path}
-                    to={link.path}
-                    className={({ isActive }) =>
-                      `flex items-center justify-between px-4 py-3 rounded-xl font-bold text-sm transition-all ${
-                        isActive
-                          ? 'bg-primary/10 text-primary border-l-4 border-primary'
-                          : 'text-text hover:bg-slate-50 hover:text-primary'
-                      }`
-                    }
+            {/* Mobile Services Accordion */}
+            <div>
+              <button
+                type="button"
+                onClick={() =>
+                  setMobileAccordion(mobileAccordion === 'services' ? null : 'services')
+                }
+                className="w-full flex items-center justify-between px-3.5 py-2.5 rounded-[8px] text-[14px] font-semibold text-[#172435] hover:bg-[#F2F6FA]"
+              >
+                <span className="flex items-center gap-2.5">
+                  <HeartPulse className="w-4 h-4" /> Services
+                </span>
+                <ChevronDown
+                  className={`w-4 h-4 transition-transform ${
+                    mobileAccordion === 'services' ? 'rotate-180' : ''
+                  }`}
+                />
+              </button>
+              {mobileAccordion === 'services' && (
+                <div className="pl-9 pr-2 py-1 space-y-1">
+                  {featuredServices.map((srv) => (
+                    <Link
+                      key={srv.id}
+                      to={`/services/${srv.id}`}
+                      className="block py-2 text-[13px] font-medium text-[#526174] hover:text-[#1172BD]"
+                    >
+                      {srv.title}
+                    </Link>
+                  ))}
+                  <Link
+                    to="/services"
+                    className="block py-2 text-[13px] font-semibold text-[#1172BD]"
                   >
-                    <span>{link.name}</span>
-                    <ChevronRight className="w-4 h-4 opacity-40" />
-                  </NavLink>
-                ))}
+                    All ENT Treatments →
+                  </Link>
+                </div>
+              )}
+            </div>
+
+            <Link
+              to="/gallery"
+              className={`flex items-center gap-2.5 px-3.5 py-2.5 rounded-[8px] text-[14px] font-semibold ${
+                isActive('/gallery') ? 'bg-[#E5F2FC] text-[#1172BD]' : 'text-[#172435] hover:bg-[#F2F6FA]'
+              }`}
+            >
+              <ImageIcon className="w-4 h-4" /> Gallery
+            </Link>
+            <Link
+              to="/contact"
+              className={`flex items-center gap-2.5 px-3.5 py-2.5 rounded-[8px] text-[14px] font-semibold ${
+                isActive('/contact') ? 'bg-[#E5F2FC] text-[#1172BD]' : 'text-[#172435] hover:bg-[#F2F6FA]'
+              }`}
+            >
+              <PhoneCall className="w-4 h-4" /> Contact
+            </Link>
+
+            <div className="pt-3 mt-2 border-t border-[#DCE5EE] space-y-2.5">
+              <div className="bg-[#F2F6FA] p-3 rounded-[8px] border border-[#DCE5EE] text-[12px] text-[#526174] space-y-1">
+                <div className="flex items-center gap-2 text-[#172435] font-semibold">
+                  <Clock className="w-3.5 h-3.5 text-[#1172BD]" />
+                  <span>{clinicData.openingHoursNotice}</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <MapPin className="w-3.5 h-3.5 text-[#1172BD]" />
+                  <span>{clinicData.address}</span>
+                </div>
               </div>
 
-              {/* Drawer Bottom Actions */}
-              <div className="pt-4 border-t border-border space-y-3">
+              <Link
+                to="/appointment"
+                className="w-full flex items-center justify-center gap-2 bg-[#ED1421] hover:bg-[#C90E19] text-white font-semibold text-[14px] py-3 rounded-[8px]"
+              >
+                <Calendar className="w-4 h-4" />
+                <span>Book Appointment</span>
+              </Link>
+
+              <div className="grid grid-cols-2 gap-2">
                 <a
                   href={`tel:${clinicData.rawPhone}`}
-                  className="flex items-center justify-center gap-2 w-full py-2.5 rounded-xl border border-border text-text font-bold text-sm hover:border-primary/40 hover:text-primary transition-all"
+                  className="flex items-center justify-center gap-1.5 bg-[#1172BD] text-white font-semibold text-[13px] py-2.5 rounded-[8px]"
                 >
-                  <Phone className="w-4 h-4 text-primary" />
-                  <span>Call {clinicData.phone}</span>
+                  <Phone className="w-4 h-4" /> Call Now
                 </a>
-
                 <a
-                  href={getWhatsAppUrl("Hello Gautam Ear Nose Throat Clinic, I would like to book an appointment.")}
+                  href={getWhatsAppUrl()}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center justify-center gap-2 w-full py-3 bg-gradient-to-r from-primary to-primary-dark text-white font-bold rounded-xl text-center shadow-blue-btn text-sm"
+                  className="flex items-center justify-center gap-1.5 bg-[#25D366] text-white font-semibold text-[13px] py-2.5 rounded-[8px]"
                 >
-                  <Calendar className="w-4 h-4" />
-                  <span>Book Appointment</span>
+                  <MessageCircle className="w-4 h-4" /> WhatsApp
                 </a>
               </div>
-            </motion.div>
+            </div>
           </div>
-        )}
-      </AnimatePresence>
+        </div>
+      )}
     </header>
   );
 };
