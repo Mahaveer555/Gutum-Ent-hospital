@@ -1,4 +1,5 @@
 import React from 'react';
+import { motion } from 'framer-motion';
 import { Star, ExternalLink, CheckCircle2 } from 'lucide-react';
 import { clinicData } from '../data/clinic';
 
@@ -36,7 +37,13 @@ export const ReviewCard = () => {
   return (
     <div className="space-y-6">
       {/* Google Rating Summary Bar */}
-      <div className="flex flex-col sm:flex-row items-center justify-between gap-4 bg-white rounded-[12px] p-5 sm:p-6 border border-[#DCE5EE] shadow-hospital">
+      <motion.div
+        initial={{ opacity: 0, y: 18 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, amount: 0.2 }}
+        transition={{ duration: 0.45 }}
+        className="flex flex-col sm:flex-row items-center justify-between gap-4 bg-white rounded-[12px] p-5 sm:p-6 border border-[#DCE5EE] shadow-hospital"
+      >
         <div className="flex items-center gap-4">
           <div className="w-14 h-14 rounded-[10px] bg-[#E5F2FC] text-[#1172BD] flex items-center justify-center font-bold text-2xl border border-[#1172BD]/20">
             {clinicData.googleRating}
@@ -60,19 +67,23 @@ export const ReviewCard = () => {
           href={clinicData.directionsUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-2 bg-[#1172BD] hover:bg-[#0C4C85] text-white font-semibold text-[14px] px-5 py-2.5 rounded-[8px] transition-colors whitespace-nowrap"
+          className="inline-flex items-center gap-2 bg-[#1172BD] hover:bg-[#0C4C85] text-white font-semibold text-[14px] px-5 py-2.5 rounded-[8px] transition-all hover:-translate-y-0.5 whitespace-nowrap"
         >
           <span>Read More Reviews</span>
           <ExternalLink className="w-4 h-4" aria-hidden="true" />
         </a>
-      </div>
+      </motion.div>
 
       {/* Reviews Grid */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         {reviews.map((rev, idx) => (
-          <div
+          <motion.div
             key={idx}
-            className="bg-white rounded-[10px] border border-[#DCE5EE] hover:border-[#1172BD] p-5 sm:p-6 shadow-hospital transition-colors flex flex-col justify-between space-y-4"
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.15 }}
+            transition={{ duration: 0.45, delay: idx * 0.1 }}
+            className="bg-white rounded-[10px] border border-[#DCE5EE] hover:border-[#1172BD] hover:-translate-y-1 p-5 sm:p-6 shadow-hospital hover:shadow-hospital-lg transition-all duration-300 flex flex-col justify-between space-y-4"
           >
             <div className="space-y-3">
               <div className="flex items-center justify-between">
@@ -104,7 +115,7 @@ export const ReviewCard = () => {
                 <CheckCircle2 className="w-3 h-3" aria-hidden="true" /> Verified
               </span>
             </div>
-          </div>
+          </motion.div>
         ))}
       </div>
     </div>

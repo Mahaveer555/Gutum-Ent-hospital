@@ -1,5 +1,6 @@
 import React, { Suspense, lazy } from 'react';
 import { Routes, Route } from 'react-router-dom';
+import { MotionConfig } from 'framer-motion';
 import { Toaster } from 'sonner';
 import { TopContactBar } from './components/TopContactBar';
 import { Navbar } from './components/Navbar';
@@ -25,6 +26,7 @@ const NotFound = lazy(() => import('./pages/NotFound').then((m) => ({ default: m
 
 export function App() {
   return (
+    <MotionConfig reducedMotion="user">
     <div className="min-h-screen flex flex-col bg-[#F2F6FA] text-[#172435] relative font-sans">
       <ScrollToTop />
       <Toaster position="top-right" richColors />
@@ -60,6 +62,7 @@ export function App() {
       <BottomMobileActionBar />
       <FloatingWhatsAppButton />
     </div>
+    </MotionConfig>
   );
 }
 

@@ -139,10 +139,14 @@ export const Home = () => {
         <section className="bg-gradient-to-r from-[#1172BD] via-[#0C4C85] to-[#082447] py-10 md:py-12">
           <div className="max-w-[1140px] mx-auto px-4 sm:px-6 lg:px-8">
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
-              {clinicHighlights.map((item) => (
-                <div
+              {clinicHighlights.map((item, idx) => (
+                <motion.div
                   key={item.label}
-                  className="bg-white/10 hover:bg-white/15 border border-white/15 rounded-[12px] py-6 px-4 text-center transition-colors"
+                  initial={{ opacity: 0, y: 18 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.2 }}
+                  transition={{ duration: 0.45, delay: idx * 0.08, ease: 'easeOut' }}
+                  className="bg-white/10 hover:bg-white/15 border border-white/15 rounded-[12px] py-6 px-4 text-center transition-all duration-300 hover:-translate-y-1"
                 >
                   <div className="text-[28px] sm:text-[36px] font-extrabold text-[#FBBF24] leading-tight">
                     {item.value}
@@ -150,7 +154,7 @@ export const Home = () => {
                   <div className="text-[13px] sm:text-[14px] font-medium text-white mt-1.5">
                     {item.label}
                   </div>
-                </div>
+                </motion.div>
               ))}
             </div>
           </div>
@@ -159,31 +163,45 @@ export const Home = () => {
         {/* 1C. Our Specialities Icon Strip (Matching Reference Screenshot) */}
         <section className="bg-white py-12 md:py-14 border-b border-[#DCE5EE]">
           <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 text-center">
-            <h2 className="text-section-title text-[#1172BD]">
-              Our Specialities
-            </h2>
-            <p className="text-[14px] sm:text-[15px] text-[#526174] mt-1.5 mb-8">
-              Providing specialized ENT healthcare services with expert medical care.
-            </p>
+            <motion.div
+              initial={{ opacity: 0, y: 16 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.2 }}
+              transition={{ duration: 0.45 }}
+            >
+              <h2 className="text-section-title text-[#1172BD]">
+                Our Specialities
+              </h2>
+              <p className="text-[14px] sm:text-[15px] text-[#526174] mt-1.5 mb-8">
+                Providing specialized ENT healthcare services with expert medical care.
+              </p>
+            </motion.div>
 
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-6 max-w-5xl mx-auto">
-              {specialityIcons.map((spec) => {
+              {specialityIcons.map((spec, idx) => {
                 const IconComp = spec.icon;
                 return (
-                  <Link
+                  <motion.div
                     key={spec.label}
-                    to={spec.to}
-                    className="group flex flex-col items-center gap-3 p-4 rounded-[12px] hover:bg-[#F2F6FA] transition-colors"
+                    initial={{ opacity: 0, y: 16 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, amount: 0.15 }}
+                    transition={{ duration: 0.4, delay: idx * 0.08 }}
                   >
-                    <div
-                      className={`w-14 h-14 rounded-[12px] ${spec.color} flex items-center justify-center group-hover:scale-110 transition-transform`}
+                    <Link
+                      to={spec.to}
+                      className="group flex flex-col items-center gap-3 p-4 rounded-[12px] hover:bg-[#F2F6FA] transition-all duration-300 hover:-translate-y-1"
                     >
-                      <IconComp className="w-7 h-7" aria-hidden="true" />
-                    </div>
-                    <span className="text-[15px] font-bold text-[#172435] group-hover:text-[#1172BD] transition-colors">
-                      {spec.label}
-                    </span>
-                  </Link>
+                      <div
+                        className={`w-14 h-14 rounded-[12px] ${spec.color} flex items-center justify-center group-hover:scale-110 transition-transform duration-300`}
+                      >
+                        <IconComp className="w-7 h-7" aria-hidden="true" />
+                      </div>
+                      <span className="text-[15px] font-bold text-[#172435] group-hover:text-[#1172BD] transition-colors">
+                        {spec.label}
+                      </span>
+                    </Link>
+                  </motion.div>
                 );
               })}
             </div>
@@ -375,8 +393,8 @@ export const Home = () => {
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {featuredTreatments.map((service) => (
-                <ServiceCard key={service.id} service={service} />
+              {featuredTreatments.map((service, idx) => (
+                <ServiceCard key={service.id} service={service} index={idx} />
               ))}
             </div>
 
@@ -410,11 +428,18 @@ export const Home = () => {
             />
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-8 pt-2">
-              {whyChooseUs.map((item) => {
+              {whyChooseUs.map((item, idx) => {
                 const IconComp = item.icon;
                 return (
-                  <div key={item.title} className="flex items-start gap-4">
-                    <div className="w-12 h-12 rounded-[10px] bg-[#E5F2FC] text-[#1172BD] flex items-center justify-center flex-shrink-0 border border-[#1172BD]/15">
+                  <motion.div
+                    key={item.title}
+                    initial={{ opacity: 0, y: 18 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, amount: 0.15 }}
+                    transition={{ duration: 0.45, delay: idx * 0.08 }}
+                    className="flex items-start gap-4 group"
+                  >
+                    <div className="w-12 h-12 rounded-[10px] bg-[#E5F2FC] text-[#1172BD] flex items-center justify-center flex-shrink-0 border border-[#1172BD]/15 group-hover:bg-[#1172BD] group-hover:text-white transition-colors duration-300">
                       <IconComp className="w-6 h-6" aria-hidden="true" />
                     </div>
                     <div className="space-y-1">
@@ -425,7 +450,7 @@ export const Home = () => {
                         {item.desc}
                       </p>
                     </div>
-                  </div>
+                  </motion.div>
                 );
               })}
             </div>
@@ -458,11 +483,18 @@ export const Home = () => {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
               {featuredGallery.map((item, idx) => (
-                <GalleryCard
+                <motion.div
                   key={item.id}
-                  item={item}
-                  onClick={() => setLightboxIndex(idx)}
-                />
+                  initial={{ opacity: 0, y: 18 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.12 }}
+                  transition={{ duration: 0.45, delay: idx * 0.08 }}
+                >
+                  <GalleryCard
+                    item={item}
+                    onClick={() => setLightboxIndex(idx)}
+                  />
+                </motion.div>
               ))}
             </div>
           </div>
