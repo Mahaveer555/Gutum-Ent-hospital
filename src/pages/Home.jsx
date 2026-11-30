@@ -45,6 +45,21 @@ export const Home = () => {
   const [lightboxIndex, setLightboxIndex] = useState(null);
   const activeLightboxItem = lightboxIndex !== null ? featuredGallery[lightboxIndex] : null;
 
+  const specialityIcons = [
+    { label: 'Ear Care', icon: Ear, color: 'text-[#F59E0B] bg-amber-50', to: '/services?category=Ear' },
+    { label: 'Nose & Sinus', icon: Wind, color: 'text-[#38BDF8] bg-sky-50', to: '/services?category=Nose' },
+    { label: 'Throat & Voice', icon: Activity, color: 'text-[#6366F1] bg-indigo-50', to: '/services?category=Throat' },
+    { label: 'Audiometry', icon: Compass, color: 'text-[#EC4899] bg-pink-50', to: '/services/audiometry' },
+    { label: 'Pediatric ENT', icon: HeartPulse, color: 'text-[#1172BD] bg-[#E5F2FC]', to: '/services/pediatric-ent' },
+  ];
+
+  const clinicHighlights = [
+    { value: `${doctor.experienceYears}+`, label: 'Years Experience' },
+    { value: `${servicesData.length}+`, label: 'ENT Treatments' },
+    { value: `${clinicData.googleRating}★`, label: 'Google Rating' },
+    { value: '5–8 PM', label: 'Mon–Sat OPD' },
+  ];
+
   const specialities = [
     {
       title: 'Ear Care',
@@ -119,6 +134,61 @@ export const Home = () => {
       <div className="bg-[#F2F6FA] text-[#172435]">
         {/* 1. Full-Width Medical Hero Slider */}
         <HeroSection />
+
+        {/* 1B. Kridha-Style Blue Gradient Highlights Strip */}
+        <section className="bg-gradient-to-r from-[#1172BD] via-[#0C4C85] to-[#082447] py-10 md:py-12">
+          <div className="max-w-[1140px] mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+              {clinicHighlights.map((item) => (
+                <div
+                  key={item.label}
+                  className="bg-white/10 hover:bg-white/15 border border-white/15 rounded-[12px] py-6 px-4 text-center transition-colors"
+                >
+                  <div className="text-[28px] sm:text-[36px] font-extrabold text-[#FBBF24] leading-tight">
+                    {item.value}
+                  </div>
+                  <div className="text-[13px] sm:text-[14px] font-medium text-white mt-1.5">
+                    {item.label}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* 1C. Our Specialities Icon Strip (Matching Reference Screenshot) */}
+        <section className="bg-white py-12 md:py-14 border-b border-[#DCE5EE]">
+          <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <h2 className="text-section-title text-[#1172BD]">
+              Our Specialities
+            </h2>
+            <p className="text-[14px] sm:text-[15px] text-[#526174] mt-1.5 mb-8">
+              Providing specialized ENT healthcare services with expert medical care.
+            </p>
+
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-6 max-w-5xl mx-auto">
+              {specialityIcons.map((spec) => {
+                const IconComp = spec.icon;
+                return (
+                  <Link
+                    key={spec.label}
+                    to={spec.to}
+                    className="group flex flex-col items-center gap-3 p-4 rounded-[12px] hover:bg-[#F2F6FA] transition-colors"
+                  >
+                    <div
+                      className={`w-14 h-14 rounded-[12px] ${spec.color} flex items-center justify-center group-hover:scale-110 transition-transform`}
+                    >
+                      <IconComp className="w-7 h-7" aria-hidden="true" />
+                    </div>
+                    <span className="text-[15px] font-bold text-[#172435] group-hover:text-[#1172BD] transition-colors">
+                      {spec.label}
+                    </span>
+                  </Link>
+                );
+              })}
+            </div>
+          </div>
+        </section>
 
         {/* 2. About Clinic Section */}
         <section className="bg-white section-pad border-b border-[#DCE5EE]">
