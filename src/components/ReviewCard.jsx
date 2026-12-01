@@ -49,7 +49,7 @@ export const ReviewCard = () => {
             {clinicData.googleRating}
           </div>
           <div>
-            <div className="flex items-center gap-1 mb-1" aria-label="4.8 out of 5 stars">
+            <div className="flex items-center gap-1 mb-1" aria-label="5 out of 5 stars">
               {[...Array(5)].map((_, i) => (
                 <Star key={i} className="w-4 h-4 text-[#F4B400] fill-[#F4B400]" aria-hidden="true" />
               ))}

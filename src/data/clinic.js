@@ -18,7 +18,7 @@ export const clinicData = {
   directionsUrl: "https://www.google.com/maps?q=25.1326822,75.829531",
   embedMapUrl: "https://www.google.com/maps?q=25.1326822,75.829531&output=embed",
   openingHoursNotice: "Mon - Sat: 5:00 PM - 8:00 PM",
-  googleRating: 4.8,
+  googleRating: 5,
   googleRatingNotice: "Rating based on verified Google Business Profile. Rating may change.",
   emergencyWarning: "This website does not provide emergency medical care. For breathing difficulty, severe bleeding, sudden hearing loss, serious injury or another urgent medical condition, visit the nearest hospital or contact emergency services."
 };

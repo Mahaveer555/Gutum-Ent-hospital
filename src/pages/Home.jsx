@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
-import { motion } from 'framer-motion';
+import { motion, useInView } from 'framer-motion';
 import {
   Phone,
   MessageCircle,
@@ -33,6 +33,37 @@ const fadeUp = {
   visible: { opacity: 1, y: 0, transition: { duration: 0.5, ease: 'easeOut' } },
 };
 
+const AnimatedStatValue = ({ target, decimals = 0, suffix = '', fallbackText }) => {
+  const ref = useRef(null);
+  const isInView = useInView(ref, { once: true, amount: 0.4 });
+  const [display, setDisplay] = useState(fallbackText || `${decimals ? (0).toFixed(decimals) : 0}${suffix}`);
+
+  useEffect(() => {
+    if (!isInView || typeof target !== 'number') return;
+
+    const duration = 1200;
+    const startTime = performance.now();
+    let frameId;
+
+    const tick = (now) => {
+      const elapsed = now - startTime;
+      const progress = Math.min(elapsed / duration, 1);
+      // Ease-out cubic
+      const eased = 1 - Math.pow(1 - progress, 3);
+      const current = target * eased;
+      setDisplay(`${decimals ? current.toFixed(decimals) : Math.round(current)}${suffix}`);
+      if (progress < 1) {
+        frameId = requestAnimationFrame(tick);
+      }
+    };
+
+    frameId = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frameId);
+  }, [isInView, target, decimals, suffix]);
+
+  return <span ref={ref}>{display}</span>;
+};
+
 export const Home = () => {
   const doctor = doctorsData[0];
   const featuredTreatments = servicesData.slice(0, 8);
@@ -42,10 +73,10 @@ export const Home = () => {
   const activeLightboxItem = lightboxIndex !== null ? featuredGallery[lightboxIndex] : null;
 
   const clinicHighlights = [
-    { value: `${doctor.experienceYears}+`, label: 'Years Experience' },
-    { value: `${servicesData.length}+`, label: 'ENT Treatments' },
-    { value: `${clinicData.googleRating}★`, label: 'Google Rating' },
-    { value: '5–8 PM', label: 'Mon–Sat OPD' },
+    { target: doctor.experienceYears, decimals: 0, suffix: '+', label: 'Years Experience' },
+    { target: servicesData.length, decimals: 0, suffix: '+', label: 'ENT Treatments' },
+    { target: clinicData.googleRating, decimals: 1, suffix: '★', label: 'Google Rating' },
+    { fallbackText: '5–8 PM', label: 'Mon–Sat OPD' },
   ];
 
   const specialityIcons = [
@@ -188,21 +219,27 @@ export const Home = () => {
           </div>
         </section>
 
-        {/* 3. Blue-to-Navy 4-Card Highlights Strip (Matching Screenshot 2 & 3) */}
+        {/* 3. Blue-to-Navy 4-Card Highlights Strip (Animated Count-Up + Hover Lift) */}
         <section className="bg-gradient-to-r from-[#1172BD] via-[#0C4C85] to-[#082447] py-10 md:py-12">
           <div className="max-w-[1140px] mx-auto px-4 sm:px-6 lg:px-8">
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
               {clinicHighlights.map((item, idx) => (
                 <motion.div
                   key={item.label}
-                  initial={{ opacity: 0, y: 18 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.2 }}
-                  transition={{ duration: 0.45, delay: idx * 0.08, ease: 'easeOut' }}
-                  className="bg-white/10 hover:bg-white/15 border border-white/15 rounded-[12px] py-6 px-4 text-center transition-all duration-300 hover:-translate-y-1"
+                  initial={{ opacity: 0, y: 22, scale: 0.94 }}
+                  whileInView={{ opacity: 1, y: 0, scale: 1 }}
+                  whileHover={{ y: -5, scale: 1.03 }}
+                  viewport={{ once: true, amount: 0.25 }}
+                  transition={{ duration: 0.45, delay: idx * 0.1, ease: 'easeOut' }}
+                  className="bg-white/10 hover:bg-white/20 border border-white/15 hover:border-[#FBBF24]/50 rounded-[12px] py-6 px-4 text-center shadow-sm hover:shadow-lg transition-colors duration-300 cursor-default"
                 >
                   <div className="text-[28px] sm:text-[36px] font-extrabold text-[#FBBF24] leading-tight">
-                    {item.value}
+                    <AnimatedStatValue
+                      target={item.target}
+                      decimals={item.decimals}
+                      suffix={item.suffix}
+                      fallbackText={item.fallbackText}
+                    />
                   </div>
                   <div className="text-[13px] sm:text-[14px] font-medium text-white mt-1.5">
                     {item.label}

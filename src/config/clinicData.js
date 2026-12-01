@@ -17,7 +17,7 @@ export const DEFAULT_CLINIC_DATA = {
   directionsUrl: "https://www.google.com/maps?q=25.1326822,75.829531",
   embedMapUrl: "https://www.google.com/maps?q=25.1326822,75.829531&output=embed",
   openingHoursNotice: "Mon–Sat: 5:00 PM–8:00 PM",
-  googleRating: 4.8,
+  googleRating: 5,
   googleRatingNotice: "Rating based on verified Google Business Profile. Rating may change.",
   doctorProfile: {
     name: "Dr. Pragyanand Gautam",

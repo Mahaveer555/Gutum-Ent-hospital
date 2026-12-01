@@ -72,7 +72,7 @@ export const SEOHead = ({
     "description": "Premier ENT clinic in Kota, Rajasthan providing specialized diagnosis and treatment for ear, nose, throat, sinusitis, hearing loss, tonsillitis, and oral-throat care by M.S. ENT specialist Dr. Pragyanand Gautam.",
     "aggregateRating": {
       "@type": "AggregateRating",
-      "ratingValue": "4.8",
+      "ratingValue": "5",
       "bestRating": "5",
       "worstRating": "1",
       "ratingCount": "52",
