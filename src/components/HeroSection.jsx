@@ -1,5 +1,6 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { motion } from 'framer-motion';
 import { Swiper, SwiperSlide } from 'swiper/react';
 import { Autoplay, EffectFade, Navigation, Pagination } from 'swiper/modules';
 import { Calendar, Phone, ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react';
@@ -58,6 +59,8 @@ const slides = [
 ];
 
 export const HeroSection = () => {
+  const [activeIndex, setActiveIndex] = useState(0);
+
   return (
     <section className="relative w-full overflow-hidden border-b border-[#DCE5EE]" aria-label="Featured ENT Services">
       <Swiper
@@ -69,14 +72,17 @@ export const HeroSection = () => {
         autoplay={{ delay: 5500, disableOnInteraction: false, pauseOnMouseEnter: true }}
         navigation={{ nextEl: '.hero-next', prevEl: '.hero-prev' }}
         pagination={{ el: '.hero-pagination', clickable: true }}
+        onSlideChange={(swiper) => setActiveIndex(swiper.realIndex)}
         className="w-full"
       >
         {slides.map((slide, idx) => {
           const PrimaryIcon = slide.primaryBtn.icon;
           const SecondaryIcon = slide.secondaryBtn.icon;
+          const isActive = idx === activeIndex;
+
           return (
             <SwiperSlide key={slide.id}>
-              <div className="relative h-[480px] sm:h-[520px] lg:h-[560px] w-full bg-[#F2F6FA]">
+              <div className="relative h-[460px] sm:h-[500px] lg:h-[65vh] min-h-[460px] max-h-[580px] w-full bg-[#F2F6FA]">
                 <img
                   src={slide.image}
                   alt={slide.alt}
@@ -84,35 +90,58 @@ export const HeroSection = () => {
                   fetchPriority={idx === 0 ? 'high' : 'auto'}
                   className="absolute inset-0 h-full w-full object-cover object-right"
                 />
-                {/* Clean White-to-Transparent Readability Overlay */}
+                {/* Clean White-to-Transparent Readability Overlay (Matching Kridha) */}
                 <div
                   className="absolute inset-0"
                   style={{
                     background:
-                      'linear-gradient(90deg, rgba(255,255,255,0.95) 0%, rgba(255,255,255,0.85) 42%, rgba(229,242,252,0.45) 70%, rgba(17,114,189,0.08) 100%)',
+                      'linear-gradient(90deg, rgba(255,255,255,0.96) 0%, rgba(255,255,255,0.85) 38%, rgba(242,246,250,0.35) 65%, rgba(255,255,255,0) 100%)',
                   }}
                 />
 
-                {/* Foreground Content */}
+                {/* Foreground Animated Content */}
                 <div className="relative z-10 h-full max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-10 flex items-center">
-                  <div className="max-w-xl space-y-4 sm:space-y-5 text-left">
-                    <div className="inline-flex items-center gap-2 rounded-full bg-[#ED1421]/10 px-4 py-1.5 text-[12px] sm:text-[13px] font-bold uppercase tracking-wider text-[#ED1421]">
+                  <div
+                    key={isActive ? `active-${idx}` : `idle-${idx}`}
+                    className="max-w-xl space-y-4 sm:space-y-5 text-left"
+                  >
+                    <motion.div
+                      initial={{ opacity: 0, y: 14 }}
+                      animate={isActive ? { opacity: 1, y: 0 } : { opacity: 0, y: 14 }}
+                      transition={{ duration: 0.45, delay: 0.05, ease: 'easeOut' }}
+                      className="inline-flex items-center gap-2 rounded-full bg-[#ED1421]/10 px-4 py-1.5 text-[12px] sm:text-[13px] font-bold uppercase tracking-wider text-[#ED1421]"
+                    >
                       <span className="h-1.5 w-1.5 rounded-full bg-[#ED1421]" aria-hidden="true" />
                       <span>{slide.eyebrow}</span>
-                    </div>
+                    </motion.div>
 
-                    <h1 className="text-hero-title text-[#1172BD]">
+                    <motion.h1
+                      initial={{ opacity: 0, y: 20 }}
+                      animate={isActive ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
+                      transition={{ duration: 0.5, delay: 0.14, ease: 'easeOut' }}
+                      className="text-hero-title text-[#1172BD] leading-[1.14]"
+                    >
                       {slide.heading}
-                    </h1>
+                    </motion.h1>
 
-                    <p className="max-w-lg text-[15px] sm:text-[17px] leading-relaxed text-[#172435]/85">
+                    <motion.p
+                      initial={{ opacity: 0, y: 18 }}
+                      animate={isActive ? { opacity: 1, y: 0 } : { opacity: 0, y: 18 }}
+                      transition={{ duration: 0.5, delay: 0.24, ease: 'easeOut' }}
+                      className="max-w-lg text-[15px] sm:text-[16px] lg:text-[17px] leading-relaxed text-[#334155]"
+                    >
                       {slide.description}
-                    </p>
+                    </motion.p>
 
-                    <div className="flex flex-wrap items-center gap-3 pt-2">
+                    <motion.div
+                      initial={{ opacity: 0, y: 16 }}
+                      animate={isActive ? { opacity: 1, y: 0 } : { opacity: 0, y: 16 }}
+                      transition={{ duration: 0.45, delay: 0.34, ease: 'easeOut' }}
+                      className="flex flex-wrap items-center gap-3 pt-1"
+                    >
                       <Link
                         to={slide.primaryBtn.to}
-                        className="inline-flex items-center gap-2 rounded-[8px] bg-[#ED1421] hover:bg-[#C90E19] px-6 py-3.5 text-[14px] sm:text-[15px] font-semibold text-white shadow-red-btn transition-colors"
+                        className="inline-flex items-center gap-2 rounded-[8px] bg-[#ED1421] hover:bg-[#C90E19] px-6 py-3 text-[14px] sm:text-[15px] font-semibold text-white shadow-red-btn transition-all hover:-translate-y-0.5"
                       >
                         <PrimaryIcon className="w-4 h-4" aria-hidden="true" />
                         <span>{slide.primaryBtn.label}</span>
@@ -121,7 +150,7 @@ export const HeroSection = () => {
                       {slide.secondaryBtn.href ? (
                         <a
                           href={slide.secondaryBtn.href}
-                          className="inline-flex items-center gap-2 rounded-[8px] bg-white hover:bg-[#E5F2FC] border-2 border-[#1172BD] px-6 py-3 text-[14px] sm:text-[15px] font-semibold text-[#1172BD] transition-colors"
+                          className="inline-flex items-center gap-2 rounded-[8px] bg-white hover:bg-[#E5F2FC] border border-[#1172BD] px-6 py-3 text-[14px] sm:text-[15px] font-semibold text-[#1172BD] transition-all hover:-translate-y-0.5"
                         >
                           <SecondaryIcon className="w-4 h-4" aria-hidden="true" />
                           <span>{slide.secondaryBtn.label}</span>
@@ -129,13 +158,13 @@ export const HeroSection = () => {
                       ) : (
                         <Link
                           to={slide.secondaryBtn.to}
-                          className="inline-flex items-center gap-2 rounded-[8px] bg-white hover:bg-[#E5F2FC] border-2 border-[#1172BD] px-6 py-3 text-[14px] sm:text-[15px] font-semibold text-[#1172BD] transition-colors"
+                          className="inline-flex items-center gap-2 rounded-[8px] bg-white hover:bg-[#E5F2FC] border border-[#1172BD] px-6 py-3 text-[14px] sm:text-[15px] font-semibold text-[#1172BD] transition-all hover:-translate-y-0.5"
                         >
                           <span>{slide.secondaryBtn.label}</span>
                           <SecondaryIcon className="w-4 h-4" aria-hidden="true" />
                         </Link>
                       )}
-                    </div>
+                    </motion.div>
                   </div>
                 </div>
               </div>
@@ -144,18 +173,18 @@ export const HeroSection = () => {
         })}
       </Swiper>
 
-      {/* Prev / Next Navigation Buttons */}
+      {/* Subtle Prev / Next Navigation Buttons */}
       <button
         type="button"
         aria-label="Previous slide"
-        className="hero-prev hidden md:flex absolute left-4 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-white/90 hover:bg-[#1172BD] text-[#172435] hover:text-white border border-[#DCE5EE] shadow-hospital items-center justify-center transition-colors"
+        className="hero-prev hidden md:flex absolute left-4 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-white/70 hover:bg-[#1172BD] text-[#172435] hover:text-white border border-[#DCE5EE]/80 shadow-sm items-center justify-center transition-colors"
       >
         <ChevronLeft className="w-5 h-5" />
       </button>
       <button
         type="button"
         aria-label="Next slide"
-        className="hero-next hidden md:flex absolute right-4 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-white/90 hover:bg-[#1172BD] text-[#172435] hover:text-white border border-[#DCE5EE] shadow-hospital items-center justify-center transition-colors"
+        className="hero-next hidden md:flex absolute right-4 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-white/70 hover:bg-[#1172BD] text-[#172435] hover:text-white border border-[#DCE5EE]/80 shadow-sm items-center justify-center transition-colors"
       >
         <ChevronRight className="w-5 h-5" />
       </button>
